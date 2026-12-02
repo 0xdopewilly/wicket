@@ -40,3 +40,6 @@
     grid-template-columns: 1fr;
   }
 }
+.more {
+  margin-top: clamp(28px, 4vw, 44px);
+}

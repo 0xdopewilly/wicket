@@ -63,6 +63,7 @@ export function Nav() {
         </Link>
         <div className={s.links}>
           <Link href="/#how">How it works</Link>
+          <Link href="/start">Start</Link>
           <Link href="/lists" data-keep="">
             Lists
           </Link>

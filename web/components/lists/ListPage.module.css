@@ -556,3 +556,8 @@
     animation: none;
   }
 }
+.startLink {
+  color: var(--yellow);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

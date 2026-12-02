@@ -198,7 +198,11 @@ export function ListPage({ id, url }: { id: string; url: string }) {
                 </p>
                 <p className={a.hint}>
                   Add the handle you want shown next to your entry, like your X username. It&apos;s optional, and it&apos;s only a label: your
-                  Agent ID is what proves you&apos;re one person.
+                  Agent ID is what proves you&apos;re one person. First time?{" "}
+                  <a href="/start" className={s.startLink}>
+                    Set up your agent
+                  </a>{" "}
+                  in about five minutes.
                 </p>
                 <form className={a.form} onSubmit={getTicket}>
                   <input
@@ -246,7 +250,7 @@ export function ListPage({ id, url }: { id: string; url: string }) {
                     <i /> Watching BNB Chain for your entry. Keep this page open.
                   </p>
                 )}
-                <WalletCheck url={`/api/lists/${id}/check`} step="3" extra={ticket ? { pass: ticket.pass } : undefined} />
+                <WalletCheck url={`/api/lists/${id}/check`} step="3" extra={ticket ? { pass: ticket.pass } : undefined} action="get on the list" />
                 <button className={s.reset} onClick={startOver}>
                   Start over with a different handle
                 </button>

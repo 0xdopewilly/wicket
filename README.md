@@ -12,7 +12,7 @@ that takes one entry per human, with an optional winner draw seeded by a block h
 
 - Telegram bot: https://t.me/wicketid_bot
 - Discord app: [add to a server](https://discord.com/oauth2/authorize?client_id=1577701457312878722&scope=bot+applications.commands&permissions=268454912)
-- Site: https://getwicket.vercel.app · Lists: https://getwicket.vercel.app/lists
+- Site: https://getwicket.vercel.app · Lists: https://getwicket.vercel.app/lists · Get started: https://getwicket.vercel.app/start
 - Contract: [`0xf455725efd0DfcD4FbBf97CD756850e2168E4A10`](https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code) (BNB Chain, verified on BscScan and Sourcify)
 - Agent ID registry: [`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`](https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F)
 - Agent skill: `npx skills add 0xdopewilly/wicket`
@@ -165,7 +165,8 @@ v1 (`0x41500a1d0eE72f7b1BA28f05251b0B39c6F4ED02`) is superseded; see [deployment
 contracts/          Foundry: Wicket.sol; unit, fuzz, invariant and BNB Chain fork tests
 web/                Next.js on Vercel: Telegram webhook (app/api/telegram), Discord interactions
                     (app/api/discord), Discord sweep (app/api/discord/sweep), live state (app/state.json),
-                    gate log (app/log.json), verify page (app/v, app/api/v), Lists (app/lists, app/l, app/api/lists)
+                    gate log (app/log.json), verify page (app/v, app/api/v), Lists (app/lists, app/l, app/api/lists),
+                    setup guide + check (app/start, app/api/setup/check)
 web/lib/wicket/     Bot logic for both platforms, HMAC tags, signed links, preflight, Lists (ids, tickets,
                     draws), chain reads, log scanning, API clients, and their tests
 skills/wicket/      Agent skill (SKILL.md) for agents using the Binance Agentic Wallet

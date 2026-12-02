@@ -1,0 +1,120 @@
+.hero {
+  padding-top: clamp(130px, 16vw, 200px);
+  padding-bottom: clamp(30px, 5vw, 60px);
+  display: grid;
+  gap: 26px;
+}
+.h1 {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.18em;
+  font-size: clamp(48px, 7.4vw, 116px);
+  line-height: 0.95;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+}
+.slot {
+  flex: none;
+  margin: 0.1em 0 0;
+}
+.facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.facts li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.facts b {
+  color: var(--yellow);
+  font-size: 20px;
+}
+.main > * {
+  max-width: 1080px;
+}
+.faq {
+  padding-top: clamp(90px, 12vw, 160px);
+}
+.faq :global(.kicker) {
+  margin-bottom: clamp(28px, 4vw, 52px);
+}
+.qs {
+  border-top: 1px solid var(--line);
+}
+.q {
+  border-bottom: 1px solid var(--line);
+}
+.q summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 0;
+  font-size: clamp(19px, 2vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  transition: color 0.3s;
+}
+.q summary::-webkit-details-marker {
+  display: none;
+}
+.q summary:hover {
+  color: var(--yellow);
+}
+.q summary i {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.q summary i::before,
+.q summary i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--yellow);
+  transition: transform 0.45s var(--ease);
+}
+.q summary i::after {
+  transform: rotate(90deg);
+}
+.q[open] summary i::after {
+  transform: rotate(0deg);
+}
+.q p {
+  margin: 0;
+  padding: 0 0 26px;
+  max-width: 70ch;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.6;
+  animation: open 0.45s var(--ease) both;
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q p {
+    animation: none;
+  }
+}

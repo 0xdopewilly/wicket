@@ -177,7 +177,7 @@ type Words = {
 };
 
 /** What the seat checks say: a community seat (verify links) or a list entry (Wicket Lists). */
-const WORDS: Record<"seat" | "list", Words> = {
+const WORDS: Record<"seat" | "list" | "setup", Words> = {
   seat: {
     mine: { label: "Already seated for this account", detail: "Nothing to send. This page lets you in." },
     member: {
@@ -203,6 +203,16 @@ const WORDS: Record<"seat" | "list", Words> = {
     alreadySeated: { label: "This Agent ID is already on this list", detail: "One entry per Agent ID on each list." },
     broken: "This ticket is broken. Get a new one.",
   },
+  // The /start setup check simulates an entry into a fresh room, so only "free" can come up.
+  setup: {
+    mine: { label: "Already entered", detail: "Nothing to send." },
+    member: { label: "Already entered", detail: "One entry per Agent ID on each list." },
+    takeover: { label: "Free to take", detail: "The entry is free." },
+    free: { label: "Can enter Wicket lists", detail: "One entry per Agent ID on each list, from this wallet." },
+    passTaken: (h) => ({ label: "Ticket already used", detail: `Wallet ${h} used it.` }),
+    alreadySeated: { label: "Already entered", detail: "One entry per Agent ID on each list." },
+    broken: "Something went wrong. Check again.",
+  },
 };
 
 /**
@@ -210,7 +220,7 @@ const WORDS: Record<"seat" | "list", Words> = {
  * checks the Agent ID, the one-seat rule and gas, and simulates the call. Shared by verify links
  * ("seat") and Wicket Lists ("list"); only the wording differs.
  */
-export async function preflightCore(room: Hex, pass: Hex, input: string, chain: Chain, kind: "seat" | "list"): Promise<Preflight> {
+export async function preflightCore(room: Hex, pass: Hex, input: string, chain: Chain, kind: "seat" | "list" | "setup"): Promise<Preflight> {
   const w = WORDS[kind];
   const d = { chain };
   const checks: Check[] = [];

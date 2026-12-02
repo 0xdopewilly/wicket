@@ -35,7 +35,10 @@ export function PromptCard({ step, title, prompt, to, calldata, copied, onCopied
       </button>
       <p className={a.hint}>
         Paste it into <b>Binance AI Pro</b>, or any agent with the Agentic Wallet skill. Developer Mode must be on. Your agent shows a
-        preview: one call to Wicket, value 0, no approvals. Confirm it.
+        preview: one call to Wicket, value 0, no approvals. Confirm it.{" "}
+        <a href="/start" className={a.startLink}>
+          First time? Set up in five minutes
+        </a>
       </p>
       <details className={a.raw}>
         <summary>Show the raw call</summary>

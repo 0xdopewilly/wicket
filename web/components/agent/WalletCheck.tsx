@@ -9,7 +9,17 @@ import a from "./agent.module.css";
 
 const WHO_KEY = "wicket-who";
 
-export function WalletCheck({ url, step = "2", extra }: { url: string; step?: string; extra?: Record<string, string> }) {
+type Props = {
+  url: string;
+  step?: string;
+  extra?: Record<string, string>;
+  /** Card title; the verify and list pages call it optional. */
+  title?: string;
+  /** What "ready" means here, e.g. "take the seat" or "get on the list". */
+  action?: string;
+};
+
+export function WalletCheck({ url, step = "2", extra, title = "Optional: check your agent's wallet first", action = "take the seat" }: Props) {
   const [who, setWho] = useState("");
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Preflight | null>(null);
@@ -46,7 +56,7 @@ export function WalletCheck({ url, step = "2", extra }: { url: string; step?: st
   return (
     <section className={a.card}>
       <p className={a.step}>
-        <b>{step}</b> Optional: check your agent&apos;s wallet first
+        <b>{step}</b> {title}
       </p>
       <p className={a.hint}>
         Type your Agent ID name or wallet address. Wicket runs the same transaction against BNB Chain without sending it and tells you
@@ -80,7 +90,7 @@ export function WalletCheck({ url, step = "2", extra }: { url: string; step?: st
           ))}
           <li className={a.verdict} data-ok={res.ready || undefined} style={{ ["--n" as string]: res.checks.length }}>
             {res.ready
-              ? `Ready. ${res.handle ? `${res.handle}.ai` : "This wallet"} can take the seat${res.costBnb ? ` for about ${res.costBnb} BNB` : ""}.`
+              ? `Ready. ${res.handle ? `${res.handle}.ai` : "This wallet"} can ${action}${res.costBnb ? ` for about ${res.costBnb} BNB` : ""}.`
               : "Not ready yet. Fix the first ✕, then check again."}
           </li>
         </ol>

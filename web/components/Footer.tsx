@@ -15,6 +15,8 @@ export function Footer() {
         <nav className={s.col} aria-label="Product">
           <a href={SITE.telegram} target="_blank" rel="noreferrer">Telegram bot</a>
           <a href={SITE.discordAdd} target="_blank" rel="noreferrer">Discord app</a>
+          <Link href="/start">Get started</Link>
+          <Link href="/lists">Lists</Link>
           <Link href="/docs">Docs</Link>
           <Link href="/#how">How it works</Link>
         </nav>

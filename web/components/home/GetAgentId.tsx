@@ -31,6 +31,9 @@ export function GetAgentId() {
             </li>
           ))}
         </ol>
+        <a href="/start" className={`btn btn-line ${s.more}`} data-up>
+          Full setup guide, with a setup check <span className="arr">→</span>
+        </a>
       </div>
     </section>
   );
