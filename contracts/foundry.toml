@@ -1,0 +1,25 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+test = "test"
+script = "script"
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 10000
+bytecode_hash = "none"
+
+[profile.default.fuzz]
+runs = 1024
+
+[profile.default.invariant]
+runs = 256
+depth = 128
+
+[rpc_endpoints]
+bsc = "https://bsc-rpc.publicnode.com"
+bsc_testnet = "https://bsc-testnet-rpc.publicnode.com"
+
+[fmt]
+line_length = 120
