@@ -1,0 +1,50 @@
+import { createHmac } from "node:crypto";
+import { encodeFunctionData, type Hex } from "viem";
+import { WICKET_ABI } from "./abi.ts";
+
+// Room and pass tags are HMAC-SHA256 under the bot's secret. Without the secret nobody can tell
+// which chat a room is, or which chat account a pass belongs to, so the chain never links a
+// Telegram account to a wallet.
+
+function hmac(secret: string, msg: string): Hex {
+  return `0x${createHmac("sha256", secret).update(msg).digest("hex")}`;
+}
+
+export function roomTag(secret: string, chatId: number): Hex {
+  return hmac(secret, `wicket:room:v1:${chatId}`);
+}
+
+export function passTag(secret: string, chatId: number, userId: number): Hex {
+  return hmac(secret, `wicket:pass:v1:${chatId}:${userId}`);
+}
+
+export function enterCalldata(room: Hex, pass: Hex): Hex {
+  return encodeFunctionData({ abi: WICKET_ABI, functionName: "enter", args: [room, pass] });
+}
+
+// Telegram deep-link parameters allow [A-Za-z0-9_-] up to 64 chars, so chat ids (negative for
+// groups) and message ids are packed in base 36.
+export function packChat(chatId: number): string {
+  return chatId < 0 ? `m${(-chatId).toString(36)}` : `p${chatId.toString(36)}`;
+}
+
+export function unpackChat(s: string): number | null {
+  const m = /^([mp])([0-9a-z]{1,14})$/.exec(s);
+  if (!m) return null;
+  const n = parseInt(m[2], 36);
+  if (!Number.isSafeInteger(n)) return null;
+  return m[1] === "m" ? -n : n;
+}
+
+export function packVerify(chatId: number, msgId?: number): string {
+  return msgId ? `v_${packChat(chatId)}_${msgId.toString(36)}` : `v_${packChat(chatId)}`;
+}
+
+export function unpackVerify(s: string): { chatId: number; msgId?: number } | null {
+  const m = /^v_([mp][0-9a-z]{1,14})(?:_([0-9a-z]{1,10}))?$/.exec(s);
+  if (!m) return null;
+  const chatId = unpackChat(m[1]);
+  if (chatId === null) return null;
+  const msgId = m[2] ? parseInt(m[2], 36) : undefined;
+  return { chatId, msgId };
+}
