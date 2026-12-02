@@ -7,20 +7,28 @@ import s from "./StatusBar.module.css";
 
 type Live = { humans: number; seats: number; block: number } | null;
 
-const RPC = "https://bsc-dataseed.bnbchain.org";
+// Public BNB Chain endpoints, tried in turn; the one that answered last goes first next time.
+const RPCS = ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.bnbchain.org", "https://bsc-dataseed1.defibit.io"];
+let lead = 0;
 
 async function blockNumber(): Promise<number | null> {
-  try {
-    const r = await fetch(RPC, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }),
-    });
-    const j = (await r.json()) as { result?: string };
-    return j.result ? parseInt(j.result, 16) : null;
-  } catch {
-    return null;
+  for (let n = 0; n < RPCS.length; n++) {
+    const i = (lead + n) % RPCS.length;
+    try {
+      const r = await fetch(RPCS[i], {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }),
+      });
+      if (!r.ok) continue;
+      const j = (await r.json()) as { result?: string };
+      if (j.result) {
+        lead = i;
+        return parseInt(j.result, 16);
+      }
+    } catch {}
   }
+  return null;
 }
 
 // Mintage-style live strip: the block height of BNB Chain ticking, and the guest list's counts.

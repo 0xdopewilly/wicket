@@ -6,12 +6,15 @@
 import {
   NeutralToneMapping,
   BoxGeometry,
+  CanvasTexture,
   Color,
   ExtrudeGeometry,
   Group,
   Mesh,
   MeshPhysicalMaterial,
+  MeshBasicMaterial,
   MeshStandardMaterial,
+  PlaneGeometry,
   PMREMGenerator,
   PerspectiveCamera,
   Scene,
@@ -24,9 +27,10 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 type Pose = { x: number; y: number; h: number; rz: number; ry: number; lift: number };
 
-const YELLOW = new Color("#f0b90b");
-const MUTED = new Color("#5e6673");
-const INK = new Color("#0b0e11");
+const YELLOW = new Color("#f7b602");
+const EMBER = new Color("#ff9d00");
+const MUTED = new Color("#555555");
+const INK = new Color("#000000");
 const FOV = 18;
 
 function slotGeometry() {
@@ -51,6 +55,22 @@ function slotGeometry() {
   return g;
 }
 
+function auraTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  r.addColorStop(0, "rgba(252, 213, 53, 0.55)");
+  r.addColorStop(0.25, "rgba(252, 200, 30, 0.22)");
+  r.addColorStop(0.6, "rgba(240, 185, 11, 0.06)");
+  r.addColorStop(1, "rgba(240, 185, 11, 0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 256, 256);
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
 export function startStage(): () => void {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let renderer: WebGLRenderer;
@@ -70,13 +90,22 @@ export function startStage(): () => void {
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
-  const key = new DirectionalLight(0xffffff, 1.1);
+  scene.environmentIntensity = 0.38;
+  const key = new DirectionalLight(0xfff1d6, 0.8);
   key.position.set(-2, 3, 4);
   scene.add(key);
 
   const camera = new PerspectiveCamera(FOV, 1, 1, 20000);
-  const body = new MeshPhysicalMaterial({ color: YELLOW.clone(), metalness: 0.1, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.18 });
+  // Deep Binance yellow: a little self-glow (emissive) keeps it saturated under the reflections.
+  const body = new MeshPhysicalMaterial({
+    color: YELLOW.clone(),
+    emissive: EMBER,
+    emissiveIntensity: 0.3,
+    metalness: 0.22,
+    roughness: 0.36,
+    clearcoat: 0.45,
+    clearcoatRoughness: 0.22,
+  });
   const I = new Mesh(slotGeometry(), body);
   const strikeMat = new MeshStandardMaterial({ color: new Color("#eaecef"), roughness: 0.4, transparent: true, opacity: 0 });
   const strike = new Mesh(new BoxGeometry(0.06, 1.35, 0.3), strikeMat);
@@ -84,6 +113,15 @@ export function startStage(): () => void {
   const rig = new Group();
   rig.add(I, strike);
   scene.add(rig);
+
+  // The aura: a soft yellow light behind the I that travels with it. It flares when the I takes
+  // a seat, dims while the I is struck through, and breathes while the agent works.
+  const aura = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: auraTexture(), transparent: true, depthWrite: false, opacity: 0, dithering: true }));
+  scene.add(aura);
+  let flare = 0;
+  let lastState = "";
+  let liftV = 0;
+  let squash = 0;
 
   let vw = 0;
   let vh = 0;
@@ -112,6 +150,8 @@ export function startStage(): () => void {
   document.documentElement.classList.add("i3d");
 
   let anchors: HTMLElement[] = [];
+  let light = 1;
+  const auraMat = () => aura.material as MeshBasicMaterial;
   let frame = 0;
   const pose: Pose = { x: 0, y: 0, h: 0, rz: 0, ry: 0, lift: 0 };
   let placed = false;
@@ -151,6 +191,9 @@ export function startStage(): () => void {
     last = now;
     if (frame++ % 30 === 0) {
       anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-i]"));
+      // The aura is light on black; on the light theme it would only muddy the page.
+      const lum = getComputedStyle(document.body).backgroundColor.match(/\d+/g)?.slice(0, 3).map(Number) ?? [0, 0, 0];
+      light = lum[0] + lum[1] + lum[2] > 384 ? 0 : 1;
       // The strike is cut from the page colour, so it reads as a gap in either theme.
       const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
       if (bg) strikeMat.color.set(bg);
@@ -173,7 +216,8 @@ export function startStage(): () => void {
       const state = a.dataset.iState ?? "";
       intro = reduce ? 1 : Math.min(1, Math.max(0, (now - introStart) / 1300));
       const ease = 1 - Math.pow(1 - intro, 3);
-      const lifted = kind === "hero" ? ease : 0;
+      // The hero lifts the I out of the wordmark; any other slot can hold it up with data-i-lift.
+      const lifted = kind === "hero" ? ease : a.dataset.iLift === "1" ? 1 : 0;
 
       const target: Pose = {
         x: r.left + r.width / 2 - vw / 2,
@@ -193,15 +237,37 @@ export function startStage(): () => void {
       pose.y += (target.y - pose.y) * k;
       pose.h += (target.h - pose.h) * k;
       pose.rz += (target.rz - pose.rz) * k;
-      pose.lift += (target.lift - pose.lift) * k;
+      if (kind === "hero" || reduce) {
+        pose.lift += (target.lift - pose.lift) * k;
+      } else {
+        // Outside the hero the I drops into its slot on a spring and lands with a bounce.
+        liftV += ((target.lift - pose.lift) * 170 - liftV * 13) * dt;
+        pose.lift += liftV * dt;
+        if (pose.lift < 0) {
+          if (liftV < -1) squash = Math.min(1, -liftV / 5);
+          pose.lift = 0;
+          liftV = -liftV * 0.32;
+        }
+      }
+      squash = Math.max(0, squash - dt * 3.2);
 
       // Colour and strike by state.
       const flooded = document.documentElement.dataset.flood === "1";
       const want = flooded && kind === "finale" ? INK : state === "muted" ? MUTED : YELLOW;
       body.color.lerp(want, Math.min(1, dt * 6));
+      const glowWant = want === YELLOW ? 0.3 : 0;
+      body.emissiveIntensity += (glowWant - body.emissiveIntensity) * Math.min(1, dt * 6);
       const strikeOn = state === "muted" ? 1 : 0;
       strikeMat.opacity += (strikeOn - strikeMat.opacity) * Math.min(1, dt * 8);
       strike.visible = strikeMat.opacity > 0.01;
+
+      const seated = state === "seat" || state === "in" || kind === "hero" || kind === "finale";
+      if ((state === "seat" || state === "in") && lastState !== state) flare = 1;
+      lastState = state;
+      const breathe = state === "agent" ? 0.75 + Math.sin(t * 5) * 0.25 : 1;
+      const want_aura = flooded ? 0 : (state === "muted" ? 0.12 : seated ? 0.8 : 0.5) * breathe + flare * 0.6;
+      auraMat().opacity += (want_aura * light - auraMat().opacity) * Math.min(1, dt * 5);
+      flare = Math.max(0, flare - dt * 1.6);
 
       const spinning = state === "agent" && !reduce;
       spin += dt * (spinning ? 7 : 0);
@@ -211,7 +277,13 @@ export function startStage(): () => void {
     const idle = reduce ? 0 : 1;
     const float = Math.sin(t * 1.4) * 0.04 * pose.lift * idle;
     rig.position.set(pose.x, pose.y + pose.h * (0.42 * pose.lift + float), 0);
-    rig.scale.setScalar(Math.max(1, pose.h));
+    // Just behind the I; positions scaled so perspective keeps the aura centred on it.
+    const az = -Math.max(1, pose.h) * 0.6;
+    const pz = (camera.position.z - az) / camera.position.z;
+    aura.position.set(pose.x * pz, rig.position.y * pz, az);
+    aura.scale.setScalar(Math.max(1, pose.h) * (3.6 + flare * 1.4) * pz);
+    const hs = Math.max(1, pose.h);
+    rig.scale.set(hs * (1 + 0.07 * squash), hs * (1 - 0.13 * squash), hs);
     rig.rotation.set(
       (py * 0.25 + Math.sin(t * 0.9) * 0.05 * pose.lift) * idle,
       spin + (Math.sin(t * 0.7) * 0.45 * pose.lift + px * 0.5) * idle,

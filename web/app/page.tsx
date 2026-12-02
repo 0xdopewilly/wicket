@@ -9,6 +9,9 @@ import { Builders } from "@/components/home/Builders.tsx";
 import { Privacy } from "@/components/home/Privacy.tsx";
 import { GetAgentId } from "@/components/home/GetAgentId.tsx";
 import { Finale } from "@/components/home/Finale.tsx";
+import { Ribbon } from "@/components/home/Ribbon.tsx";
+import { Figures } from "@/components/home/Figures.tsx";
+import { GateLog } from "@/components/home/GateLog.tsx";
 import { Footer } from "@/components/Footer.tsx";
 import { WICKET_ABI } from "@/lib/wicket/abi.ts";
 import { SITE } from "@/lib/site.ts";
@@ -37,12 +40,25 @@ export default async function Home() {
   return (
     <main>
       <Hero stats={stats} />
+      <Ribbon
+        label="One human, one seat, proven by Binance Agent ID on BNB Chain. Works in Telegram, Discord and any contract."
+        front={["One human", "One seat", "Binance Agent ID", "BNB Chain", "No wallet connect"]}
+        back={["Telegram", "Discord", "Any contract", "isMember(room, wallet)"]}
+      />
       <Crowd />
       <Rail />
+      <Figures />
       <Relock />
       <Depth />
       <Builders />
+      <GateLog />
       <Privacy />
+      <Ribbon
+        label="Verify once for about one cent. Alt accounts, sock puppets, raid bots and airdrop farms are out."
+        front={["Verify once", "About one cent", "Seat moves, access goes", "Checked on chain"]}
+        back={["Alt accounts", "Sock puppets", "Raid bots", "Airdrop farms", "Ban evaders"]}
+        strike
+      />
       <GetAgentId />
       <Finale />
       <Footer />

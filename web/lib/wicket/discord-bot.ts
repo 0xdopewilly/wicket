@@ -1,6 +1,8 @@
 import type { Chain } from "./chain.ts";
 import { DiscordError, type Rest } from "./discord.ts";
-import { discordPassTag, discordRoomTag, enterCalldata } from "./tags.ts";
+import { linkUrl, makeLink } from "./link.ts";
+import type { Admit } from "./seat-types.ts";
+import { agentPrompt, discordPassTag, discordRoomTag, enterCalldata } from "./tags.ts";
 
 // The Wicket Discord app. HTTP interactions only (no gateway connection), stateless like the
 // Telegram bot: a verified member gets the "Wicket Verified" role, and a scheduled sweep takes the
@@ -220,6 +222,28 @@ export async function grant(g: string, userId: string, d: DiscordDeps): Promise<
   }
 }
 
+/**
+ * Give a seated member the role from outside an interaction (the live verify page). Decided from
+ * the member's real roles, so calling it again does nothing once the role is there.
+ */
+export async function admitDiscord(g: string, userId: string, d: DiscordDeps): Promise<Admit> {
+  try {
+    const member = await d.rest<DMember>("GET", `/guilds/${g}/members/${userId}`);
+    const roles = await d.rest<Role[]>("GET", `/guilds/${g}/roles`);
+    const role = roles.find((r) => r.name === ROLE_NAME);
+    if (role && member.roles.includes(role.id)) return { ok: true, how: "already" };
+    const res = await grant(g, userId, d);
+    if (res === true) return { ok: true, how: "role" };
+    return { ok: false, reason: "no-role", message: `Your seat is on BNB Chain, but Wicket couldn't give you the role: ${res} Ask an admin.` };
+  } catch (e) {
+    if (e instanceof DiscordError && e.status === 404) {
+      return { ok: false, reason: "not-in-group", message: "Your seat is ready. Join the server, then open this page again or tap Verify there." };
+    }
+    d.log?.("discord admit", e instanceof Error ? e.message : e);
+    return { ok: false, reason: "error", message: "Wicket couldn't reach Discord just now. It will try again in a moment." };
+  }
+}
+
 async function instructions(g: string, userId: string, d: DiscordDeps, notice?: string) {
   const title = await guildName(g, d);
   const data = enterCalldata(discordRoomTag(d.tagSecret, g), discordPassTag(d.tagSecret, g, userId));
@@ -229,13 +253,9 @@ async function instructions(g: string, userId: string, d: DiscordDeps, notice?: 
       `**Verify for ${title}**`,
       "**1.** Send this to your agent: Binance AI Pro, or your own agent with the Agentic Wallet skill. Developer Mode must be on.",
       "```",
-      "Use my Binance Agentic Wallet to call a contract on BNB Chain (binanceChainId 56).",
-      `to: ${d.wicket}`,
-      "value: 0",
-      `inputData: ${data}`,
-      "It takes my Wicket seat for one Discord server. Preview it and show me the result first.",
+      agentPrompt("discord", d.wicket, data),
       "```",
-      "**2.** When your agent says the transaction is confirmed, tap **Check my seat**.",
+      "**2.** Open the **live verify page** and leave it open: it gives you the role the moment your seat lands. Or tap **Check my seat** when your agent says the transaction is confirmed.",
       "",
       "-# Cost: BNB gas only, about one cent. One seat per Agent ID per server. The seat stores two scrambled tags; it does not reveal your Discord account. Wicket never asks for a wallet connection, QR code, pairing code, seed phrase or key.",
     ]
@@ -247,6 +267,7 @@ async function instructions(g: string, userId: string, d: DiscordDeps, notice?: 
         type: 1,
         components: [
           { type: 2, style: 1, label: "Check my seat", custom_id: "wk:c" },
+          { type: 2, style: 5, label: "Open live verify page", url: linkUrl(d.siteUrl, makeLink(d.tagSecret, { p: "d", chat: g, user: userId })) },
           { type: 2, style: 5, label: "No Agent ID yet?", url: `${d.siteUrl}/#agent-id` },
         ],
       },

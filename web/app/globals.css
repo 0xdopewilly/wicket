@@ -1,20 +1,25 @@
 /* Wicket. Binance palette (dark is the default), IBM Plex. */
 
 :root {
-  --yellow: #f0b90b;
-  --yellow-hi: #fcd535;
-  --on-yellow: #0b0e11;
+  /* Binance yellow, pushed bright on true black (the Fusebox depth). */
+  --yellow: #fcd535;
+  --yellow-hi: #ffe15a;
+  --yellow-deep: #f0b90b;
+  --on-yellow: #000000;
   --green: #0ecb81;
   --red: #f6465d;
+  --glow: rgba(252, 213, 53, 0.32);
 
-  --bg: #0b0e11;
-  --bg-2: #181a20;
-  --bg-3: #1e2329;
-  --line: #2b3139;
-  --text: #eaecef;
-  --muted: #848e9c;
-  --ghost: #474d57;
-  --glass: rgba(24, 26, 32, 0.72);
+  --bg: #000000;
+  --bg-2: #0a0a0a;
+  --bg-3: #121212;
+  --line: #232323;
+  --hair: rgba(255, 255, 255, 0.08);
+  --text: #f7f7f2;
+  --muted: #8f8f89;
+  --ghost: #3d3d3d;
+  --glass: rgba(8, 8, 8, 0.72);
+  --grain: 0.06;
 
   --sans: var(--font-plex), "IBM Plex Sans", system-ui, sans-serif;
   --mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
@@ -28,25 +33,33 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg: #ffffff;
-    --bg-2: #fafafa;
-    --bg-3: #f5f5f5;
-    --line: #eaecef;
-    --text: #1e2329;
-    --muted: #707a8a;
-    --ghost: #c9ced6;
-    --glass: rgba(255, 255, 255, 0.78);
+    --bg-2: #f7f7f5;
+    --bg-3: #efefec;
+    --line: #e4e4e0;
+    --hair: rgba(0, 0, 0, 0.08);
+    --text: #000000;
+    --muted: #63635e;
+    --ghost: #c4c4bf;
+    --glass: rgba(255, 255, 255, 0.8);
+    --yellow: #f0b90b;
+    --glow: rgba(240, 185, 11, 0.3);
+    --grain: 0.035;
     color-scheme: light;
   }
 }
 :root[data-theme="light"] {
   --bg: #ffffff;
-  --bg-2: #fafafa;
-  --bg-3: #f5f5f5;
-  --line: #eaecef;
-  --text: #1e2329;
-  --muted: #707a8a;
-  --ghost: #c9ced6;
-  --glass: rgba(255, 255, 255, 0.78);
+  --bg-2: #f7f7f5;
+  --bg-3: #efefec;
+  --line: #e4e4e0;
+  --hair: rgba(0, 0, 0, 0.08);
+  --text: #000000;
+  --muted: #63635e;
+  --ghost: #c4c4bf;
+  --glass: rgba(255, 255, 255, 0.8);
+  --yellow: #f0b90b;
+  --glow: rgba(240, 185, 11, 0.3);
+  --grain: 0.035;
   color-scheme: light;
 }
 
@@ -132,7 +145,8 @@ pre {
     transform 0.5s var(--ease),
     background-color 0.3s,
     color 0.3s,
-    border-color 0.3s;
+    border-color 0.3s,
+    box-shadow 0.5s var(--ease);
   will-change: transform;
 }
 .btn:active {
@@ -157,7 +171,7 @@ pre {
   color: var(--yellow);
 }
 .btn-ink:hover {
-  background: #1e2329;
+  background: #1a1a1a;
 }
 .btn .arr {
   display: inline-block;
@@ -232,5 +246,38 @@ html.i3d .islot.dashed {
 @media (prefers-reduced-motion: reduce) {
   .rv > span {
     transform: none !important;
+  }
+}
+
+/* ---- depth: film grain over the true black ---------------------------------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -60px;
+  z-index: 70;
+  pointer-events: none;
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(5) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-22px, 14px); }
+  40% { transform: translate(18px, -26px); }
+  60% { transform: translate(-12px, -8px); }
+  80% { transform: translate(26px, 20px); }
+}
+.btn-yellow {
+  box-shadow: 0 0 0 0 var(--glow);
+}
+.btn-yellow:hover {
+  box-shadow: 0 12px 44px -10px var(--glow), 0 0 0 1px var(--yellow-hi);
+}
+.y {
+  color: var(--yellow);
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after {
+    animation: none;
   }
 }

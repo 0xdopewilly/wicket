@@ -1,0 +1,124 @@
+.figs {
+  padding: clamp(90px, 12vw, 170px) 0 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.cell {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: clamp(22px, 2.4vw, 36px) clamp(18px, 2vw, 30px) clamp(30px, 3vw, 44px);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  isolation: isolate;
+  overflow: clip;
+  transition: color 0.45s var(--ease);
+}
+/* The yellow flood: rises from the floor on hover. */
+.cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--yellow);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.6s var(--ease);
+}
+@media (hover: hover) {
+  .cell:hover::before {
+    transform: scaleY(1);
+  }
+  .cell:hover,
+  .cell:hover .num,
+  .cell:hover .sub,
+  .cell:hover .idx {
+    color: #000;
+  }
+}
+.num {
+  margin: 0 0 6px;
+  display: flex;
+  align-items: flex-start;
+  font-size: clamp(88px, 11.5vw, 190px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  color: var(--yellow);
+  transition: color 0.45s var(--ease);
+  filter: drop-shadow(0 0 34px var(--glow));
+}
+.cell:hover .num {
+  filter: none;
+}
+.affix {
+  font-size: 0.5em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-top: 0.08em;
+}
+.reel {
+  display: inline-block;
+  height: 1em;
+  overflow: clip;
+}
+.strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  transition: transform 1.9s cubic-bezier(0.16, 0.94, 0.12, 1) var(--d, 0s);
+}
+.strip > span {
+  display: block;
+  height: 1em;
+}
+.figs[data-go] .strip {
+  transform: translateY(calc(var(--to) * -1em));
+}
+.label {
+  margin: 0;
+  font-size: clamp(17px, 1.4vw, 21px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  max-width: 18ch;
+}
+.sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 30ch;
+  transition: color 0.45s var(--ease);
+}
+.idx {
+  position: absolute;
+  top: clamp(18px, 2vw, 28px);
+  right: clamp(16px, 1.8vw, 26px);
+  font: 500 12px var(--mono);
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+@media (max-width: 980px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .num {
+    font-size: 30vw;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    transition: none;
+  }
+}

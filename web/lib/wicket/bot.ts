@@ -1,7 +1,9 @@
 import type { Chain } from "./chain.ts";
 import type { Tg } from "./telegram.ts";
 import { esc, TgError } from "./telegram.ts";
-import { enterCalldata, packChat, packVerify, passTag, roomTag, unpackChat, unpackVerify } from "./tags.ts";
+import { linkUrl, makeLink } from "./link.ts";
+import type { Admit } from "./seat-types.ts";
+import { agentPrompt, enterCalldata, packChat, packVerify, passTag, roomTag, unpackChat, unpackVerify } from "./tags.ts";
 
 // The Wicket Telegram bot. Stateless: everything it needs to know about a member comes from the
 // chat (Telegram) and the seat (BNB Chain). It never asks for or stores a wallet, key, QR or code.
@@ -15,7 +17,7 @@ import { enterCalldata, packChat, packVerify, passTag, roomTag, unpackChat, unpa
 
 type User = { id: number; is_bot?: boolean; first_name: string; username?: string };
 type ChatT = { id: number; type: string; title?: string };
-type ChatMember = { status: string; user: User; can_restrict_members?: boolean };
+type ChatMember = { status: string; user: User; can_restrict_members?: boolean; is_member?: boolean; can_send_messages?: boolean };
 type Message = {
   message_id: number;
   chat: ChatT;
@@ -288,6 +290,7 @@ async function sendInstructions(
 ) {
   const data = enterCalldata(roomTag(d.tagSecret, chatId), passTag(d.tagSecret, chatId, userId));
   const cb = `c:${packChat(chatId)}:${msgId ? msgId.toString(36) : ""}`;
+  const page = linkUrl(d.siteUrl, makeLink(d.tagSecret, { p: "t", chat: chatId, user: userId, msg: msgId }));
   await d.tg("sendMessage", {
     chat_id: to,
     parse_mode: "HTML",
@@ -296,11 +299,12 @@ async function sendInstructions(
       `<b>Verify for ${esc(title)}</b>\n\n` +
       (stale ? "The wallet that held this account's seat no longer has an Agent ID. Send this from the wallet that has your Agent ID now; it takes the seat over.\n\n" : "") +
       "<b>1.</b> Send this to your agent: Binance AI Pro, or your own agent with the Agentic Wallet skill. Developer Mode must be on.\n\n" +
-      `<code>Use my Binance Agentic Wallet to call a contract on BNB Chain (binanceChainId 56).\nto: ${d.wicket}\nvalue: 0\ninputData: ${data}\nIt takes my Wicket seat for one Telegram group. Preview it and show me the result first.</code>\n\n` +
-      "<b>2.</b> When your agent says the transaction is confirmed, tap <b>Check my seat</b>.\n\n" +
+      `<code>${esc(agentPrompt("telegram", d.wicket, data))}</code>\n\n` +
+      "<b>2.</b> Open the <b>live verify page</b> and leave it open: it lets you in the moment your seat lands. Or tap <b>Check my seat</b> when your agent says the transaction is confirmed.\n\n" +
       "Cost: BNB gas only, about one cent. One seat per Agent ID per group. The seat stores two scrambled tags; it does not reveal your Telegram account.",
     reply_markup: {
       inline_keyboard: [
+        [{ text: "Open live verify page", web_app: { url: page } }],
         [{ text: "Check my seat", callback_data: cb }],
         [
           { text: "No Agent ID yet?", url: `${d.siteUrl}/#agent-id` },
@@ -350,14 +354,73 @@ async function admit(
 ) {
   // A pending join request (groups that approve new members) is approved; otherwise this is a no-op.
   await d.tg("approveChatJoinRequest", { chat_id: chatId, user_id: user.id }).catch(() => undefined);
-  await d.tg("restrictChatMember", {
-    chat_id: chatId,
-    user_id: user.id,
-    permissions: ALL_RIGHTS,
-    use_independent_chat_permissions: true,
-  }).catch((e) => d.log?.("unmute failed", chatId, e instanceof TgError ? e.description : e));
-  d.memo?.delete(`${chatId}:${user.id}`);
+  await unmute(chatId, user.id, d);
+  await welcome(user, chatId, msgId, holder, title, d, dmMessage);
+}
 
+/**
+ * Let a seated member in from outside a Telegram update (the live verify page). Decided from the
+ * member's real state in the chat, so calling it again never repeats the welcome:
+ * already free to speak -> "already"; muted -> unmuted and welcomed; not in the chat -> a pending
+ * join request is approved, otherwise they are told to join.
+ */
+export async function admitById(
+  chatId: number,
+  userId: number,
+  msgId: number | undefined,
+  holder: string,
+  title: string,
+  d: Deps,
+): Promise<Admit> {
+  let member: ChatMember | null = null;
+  try {
+    member = await d.tg<ChatMember>("getChatMember", { chat_id: chatId, user_id: userId });
+  } catch (e) {
+    if (!(e instanceof TgError) || e.code !== 400) {
+      d.log?.("getChatMember failed", chatId, e instanceof TgError ? e.description : e);
+      return { ok: false, reason: "error", message: "Wicket couldn't reach Telegram just now. It will try again in a moment." };
+    }
+    // 400 "user not found": never in this chat.
+  }
+  const user = member?.user ?? { id: userId, first_name: "A member" };
+  const inChat = member !== null && IN.has(member.status) && !(member.status === "restricted" && member.is_member === false);
+
+  if (inChat && (member!.status !== "restricted" || member!.can_send_messages === true)) {
+    d.memo?.delete(`${chatId}:${userId}`);
+    return { ok: true, how: "already" };
+  }
+  if (inChat) {
+    if (!(await unmute(chatId, userId, d))) {
+      return {
+        ok: false,
+        reason: "error",
+        message: `Your seat is on BNB Chain, but Wicket couldn't unmute you in ${title}. Ask an admin to check that Wicket is still an admin with the Ban users permission.`,
+      };
+    }
+    await welcome(user, chatId, msgId, holder, title, d);
+    return { ok: true, how: "unmuted" };
+  }
+  try {
+    await d.tg("approveChatJoinRequest", { chat_id: chatId, user_id: userId });
+  } catch {
+    return { ok: false, reason: "not-in-group", message: `Your seat is ready. Join ${title} and Wicket lets you straight in.` };
+  }
+  await welcome(user, chatId, msgId, holder, title, d);
+  return { ok: true, how: "approved" };
+}
+
+async function unmute(chatId: number, userId: number, d: Deps): Promise<boolean> {
+  d.memo?.delete(`${chatId}:${userId}`);
+  try {
+    await d.tg("restrictChatMember", { chat_id: chatId, user_id: userId, permissions: ALL_RIGHTS, use_independent_chat_permissions: true });
+    return true;
+  } catch (e) {
+    d.log?.("unmute failed", chatId, e instanceof TgError ? e.description : e);
+    return false;
+  }
+}
+
+async function welcome(user: User, chatId: number, msgId: number | undefined, holder: string, title: string, d: Deps, dmMessage?: Message) {
   if (msgId) {
     await d.tg("editMessageText", {
       chat_id: chatId,
@@ -376,7 +439,7 @@ async function admit(
       dm(d, user.id, text),
     );
   } else {
-    await dm(d, user.id, text);
+    await dm(d, user.id, text).catch((e) => d.log?.("welcome DM failed", e instanceof TgError ? e.description : e));
   }
 }
 

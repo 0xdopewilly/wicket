@@ -58,3 +58,14 @@ export function discordRoomTag(secret: string, guildId: string): Hex {
 export function discordPassTag(secret: string, guildId: string, userId: string): Hex {
   return hmac(secret, `wicket:pass:v1:discord:${guildId}:${userId}`);
 }
+
+/** The exact text a member pastes into their agent. Same words in the Telegram DM, the Discord reply and the verify page. */
+export function agentPrompt(platform: "telegram" | "discord", wicket: string, data: Hex): string {
+  return [
+    "Use my Binance Agentic Wallet to call a contract on BNB Chain (binanceChainId 56).",
+    `to: ${wicket}`,
+    "value: 0",
+    `inputData: ${data}`,
+    `It takes my Wicket seat for one ${platform === "telegram" ? "Telegram group" : "Discord server"}. Preview it and show me the result first.`,
+  ].join("\n");
+}

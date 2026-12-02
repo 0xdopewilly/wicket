@@ -4,6 +4,8 @@ import { decodeFunctionData } from "viem";
 import { WICKET_ABI } from "./abi.ts";
 import { handleUpdate, type Deps, type Update } from "./bot.ts";
 import type { Chain, Seat, SeatStatus } from "./chain.ts";
+import { chainExtras } from "./fake-chain.ts";
+import { readLink } from "./link.ts";
 import { enterCalldata, packVerify, passTag, roomTag, unpackChat, unpackVerify, packChat } from "./tags.ts";
 
 const SECRET = "test-secret";
@@ -27,6 +29,7 @@ function harness(seats: Map<string, Seat> = new Map(), used: Set<string> = new S
     return true;
   }) as Deps["tg"];
   const chain: Chain = {
+    ...chainExtras(),
     async check(room, pass) {
       return seats.get(`${room}:${pass}`) ?? { holder: ZERO, valid: false };
     },
@@ -151,8 +154,14 @@ test("/start with a verify link sends the agent instructions with exact calldata
   assert.ok(msg.params.text.includes(WICKET));
   assert.ok(msg.params.text.includes("Agent Lounge"));
   assert.ok(!/pairing code|seed|private key/i.test(msg.params.text.replace("not reveal", "")), "never asks for secrets");
-  const cb = msg.params.reply_markup.inline_keyboard[0][0].callback_data as string;
+  const cb = msg.params.reply_markup.inline_keyboard[1][0].callback_data as string;
   assert.ok(cb.length <= 64);
+  // First row: the live verify page, as a Telegram Mini App, signed for this account and gate message.
+  const page: string = msg.params.reply_markup.inline_keyboard[0][0].web_app.url;
+  assert.ok(page.startsWith("https://wicket.example/v/"), page);
+  const r = readLink(SECRET, page.split("/v/")[1]);
+  assert.ok(r.ok);
+  assert.deepEqual(r.link, { p: "t", chat: String(CHAT), user: String(ALICE.id), msg: 100, exp: r.link.exp });
 });
 
 test("/start for someone who already holds a seat admits them straight away", async () => {
@@ -373,7 +382,7 @@ test("a join request without a seat gets the agent instruction by DM, and Check 
   assert.equal(msg.params.chat_id, BOB.id);
   assert.ok(msg.params.text.includes(enterCalldata(roomTag(SECRET, CHAT), passTag(SECRET, CHAT, BOB.id))));
   assert.ok(msg.params.text.includes("Agent Lounge"));
-  const cb: string = msg.params.reply_markup.inline_keyboard[0][0].callback_data;
+  const cb: string = msg.params.reply_markup.inline_keyboard[1][0].callback_data;
 
   h.seats.set(seatKey(CHAT, BOB.id), { holder: HOLDER, valid: true });
   h.calls.length = 0;

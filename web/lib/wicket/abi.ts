@@ -97,4 +97,36 @@ export const WICKET_ABI = [
       { name: "pass", type: "bytes32", indexed: false },
     ],
   },
+  { type: "error", name: "EmptyTag", inputs: [] },
+  { type: "error", name: "NoAgentID", inputs: [] },
+  { type: "error", name: "AlreadySeated", inputs: [{ name: "pass", type: "bytes32" }] },
+  { type: "error", name: "PassTaken", inputs: [{ name: "holder", type: "address" }] },
+  { type: "error", name: "NotSeated", inputs: [] },
+] as const;
+
+/** The Binance Agent ID registry (non-transferable ERC-721 with name resolution). */
+export const AGENT_ID_REGISTRY = "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F" as const;
+
+export const REGISTRY_ABI = [
+  {
+    type: "function",
+    name: "balanceOf",
+    stateMutability: "view",
+    inputs: [{ name: "owner", type: "address" }],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    type: "function",
+    name: "handleOf",
+    stateMutability: "view",
+    inputs: [{ name: "owner", type: "address" }],
+    outputs: [{ type: "string" }],
+  },
+  {
+    type: "function",
+    name: "ownerOfHandle",
+    stateMutability: "view",
+    inputs: [{ name: "handle", type: "string" }],
+    outputs: [{ type: "address" }],
+  },
 ] as const;

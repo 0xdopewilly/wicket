@@ -4,6 +4,8 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { decodeFunctionData } from "viem";
 import { WICKET_ABI } from "./abi.ts";
 import type { Chain, Seat } from "./chain.ts";
+import { chainExtras } from "./fake-chain.ts";
+import { readLink } from "./link.ts";
 import { DiscordError, verifyDiscordRequest, type Rest } from "./discord.ts";
 import { handleInteraction, ROLE_NAME, type DiscordDeps, type Interaction, type Role } from "./discord-bot.ts";
 import { sweep } from "./discord-sweep.ts";
@@ -65,6 +67,7 @@ function world(opts: { seat?: Seat; roles?: Role[]; botRoles?: string[]; failCha
   }) as Rest;
   const seat = opts.seat ?? { holder: ZERO, valid: false };
   const chain: Chain = {
+    ...chainExtras(),
     check: async () => seat,
     status: async () => ({ ...seat, used: seat.holder !== ZERO }),
     checkMany: async (_r, passes) => passes.map(() => seat.valid),
@@ -114,6 +117,9 @@ test("/verify without a seat: deferred ephemeral reply, then the exact agent ins
   assert.ok(p.content.includes("Agent \\*Lounge\\*"), "server name is markdown-escaped");
   assert.ok(p.content.includes("0x00000000000000000000000000000000000000aa"));
   assert.equal(p.components[0].components[0].custom_id, "wk:c");
+  const page: string = p.components[0].components[1].url;
+  const lr = readLink(SECRET, page.split("/v/")[1]);
+  assert.ok(lr.ok && lr.link.p === "d" && lr.link.chat === G && lr.link.user === ALICE, page);
   assert.equal(w.calls.filter((c) => c.method === "PUT").length, 0, "no role without a seat");
 });
 
