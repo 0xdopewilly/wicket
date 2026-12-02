@@ -1,0 +1,23 @@
+name: discord-sweep
+
+# Every 15 minutes, re-check every Discord member holding the Wicket Verified role against BNB Chain
+# and take the role back from accounts whose seat is gone. The endpoint does nothing without CRON_SECRET.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Sweep
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS --max-time 300 -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            https://getwicket.vercel.app/api/discord/sweep

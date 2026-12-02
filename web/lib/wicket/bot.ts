@@ -5,18 +5,35 @@ import { enterCalldata, packChat, packVerify, passTag, roomTag, unpackChat, unpa
 
 // The Wicket Telegram bot. Stateless: everything it needs to know about a member comes from the
 // chat (Telegram) and the seat (BNB Chain). It never asks for or stores a wallet, key, QR or code.
+//
+// Three gates, all backed by the same on-chain seat:
+// - join:     a new member is muted until their agent takes a seat;
+// - request:  in groups that approve new members, only members with a seat are approved;
+// - activity: an account that held a seat and lost it (moved to another account, or its Agent ID
+//             is gone) is muted again the next time it speaks. The chain remembers every pass that
+//             ever held a seat, so this needs no database.
 
 type User = { id: number; is_bot?: boolean; first_name: string; username?: string };
 type ChatT = { id: number; type: string; title?: string };
 type ChatMember = { status: string; user: User; can_restrict_members?: boolean };
-type Message = { message_id: number; chat: ChatT; from?: User; text?: string };
+type Message = {
+  message_id: number;
+  chat: ChatT;
+  from?: User;
+  sender_chat?: ChatT;
+  text?: string;
+  new_chat_members?: User[];
+  left_chat_member?: User;
+};
 type ChatMemberUpdated = { chat: ChatT; from: User; old_chat_member: ChatMember; new_chat_member: ChatMember };
+type ChatJoinRequest = { chat: ChatT; from: User; user_chat_id: number; date: number };
 type CallbackQuery = { id: string; from: User; data?: string; message?: Message };
 export type Update = {
   update_id: number;
   message?: Message;
   chat_member?: ChatMemberUpdated;
   my_chat_member?: ChatMemberUpdated;
+  chat_join_request?: ChatJoinRequest;
   callback_query?: CallbackQuery;
 };
 
@@ -28,7 +45,14 @@ export type Deps = {
   wicket: `0x${string}`;
   siteUrl: string;
   log?: (...a: unknown[]) => void;
+  /** chat:user -> time until which the member needs no re-check. Lives as long as the server instance. */
+  memo?: Map<string, number>;
+  now?: () => number;
 };
+
+/** How long a member who passed the activity check is trusted before the next chain read. */
+export const RECHECK_MS = 3 * 60_000;
+const MEMO_MAX = 20_000;
 
 const IN = new Set(["member", "restricted", "administrator", "creator"]);
 const OUT = new Set(["left", "kicked"]);
@@ -49,15 +73,18 @@ const ALL_RIGHTS = {
   can_manage_topics: true,
 };
 const MUTED = Object.fromEntries(Object.keys(ALL_RIGHTS).map((k) => [k, false]));
+const ZERO = "0x0000000000000000000000000000000000000000";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+const isGroup = (c: ChatT) => c.type === "group" || c.type === "supergroup";
 
 export async function handleUpdate(u: Update, d: Deps): Promise<void> {
   try {
     if (u.my_chat_member) return await onBotStatus(u.my_chat_member, d);
     if (u.chat_member) return await onMemberStatus(u.chat_member, d);
+    if (u.chat_join_request) return await onJoinRequest(u.chat_join_request, d);
     if (u.callback_query) return await onCallback(u.callback_query, d);
-    if (u.message?.text) return await onText(u.message, d);
+    if (u.message) return await onMessage(u.message, d);
   } catch (e) {
     d.log?.("update failed", u.update_id, e instanceof Error ? e.message : e);
   }
@@ -66,7 +93,7 @@ export async function handleUpdate(u: Update, d: Deps): Promise<void> {
 // ---- group side ---------------------------------------------------------------------------
 
 async function onBotStatus(ev: ChatMemberUpdated, d: Deps) {
-  if (ev.chat.type !== "group" && ev.chat.type !== "supergroup") return;
+  if (!isGroup(ev.chat)) return;
   const now = ev.new_chat_member;
   if (OUT.has(now.status)) return;
   const before = ev.old_chat_member;
@@ -82,8 +109,10 @@ async function onBotStatus(ev: ChatMemberUpdated, d: Deps) {
       text:
         "<b>Wicket is on.</b>\n\n" +
         "New members stay muted until they prove they are a unique human with a Binance Agent ID. " +
-        "Their own agent sends one transaction; nobody connects a wallet, scans a QR code or types a pairing code.\n\n" +
-        "Existing members can verify too: /verify\nSeat count: /wicket",
+        "Their own agent sends one transaction; nobody connects a wallet, scans a QR code or types a pairing code. " +
+        "An account that gives its seat away is muted again the next time it speaks.\n\n" +
+        "Existing members can verify too: /verify\nSeat count: /wicket\n\n" +
+        "Tip: turn on <b>Approve new members</b> and Wicket approves only people who already hold a seat.",
     });
   } else if (!wasIn || couldGate) {
     await d.tg("sendMessage", {
@@ -107,34 +136,57 @@ async function onMemberStatus(ev: ChatMemberUpdated, d: Deps) {
   const seat = await d.chain.check(roomTag(d.tagSecret, chat.id), passTag(d.tagSecret, chat.id, user.id));
   if (seat.valid) return; // returning member with a live seat: nothing to do
 
-  try {
-    await d.tg("restrictChatMember", {
-      chat_id: chat.id,
-      user_id: user.id,
-      permissions: MUTED,
-      use_independent_chat_permissions: true,
-    });
-  } catch (e) {
-    d.log?.("restrict failed", chat.id, e instanceof TgError ? e.description : e);
-    return; // not an admin: stay quiet rather than post a gate we cannot enforce
-  }
+  if (!(await mute(chat.id, user.id, d))) return; // not an admin: stay quiet rather than post a gate we cannot enforce
+  await postGate(chat.id, user, `Welcome, ${mention(user)}. This group only admits unique humans.\n\nVerify with your Binance Agent ID: your agent sends one transaction, then you are in.`, d);
+}
 
-  const sent = await d.tg<Message>("sendMessage", {
-    chat_id: chat.id,
-    parse_mode: "HTML",
-    text:
-      `Welcome, ${mention(user)}. This group only admits unique humans.\n\n` +
-      "Verify with your Binance Agent ID: your agent sends one transaction, then you are in.",
-    reply_markup: { inline_keyboard: [[{ text: "Verify with Agent ID", url: deepLink(d, packVerify(chat.id)) }]] },
-  });
-  // Put the message id into the link so the welcome can be updated after verification.
-  await d.tg("editMessageReplyMarkup", {
-    chat_id: chat.id,
-    message_id: sent.message_id,
-    reply_markup: {
-      inline_keyboard: [[{ text: "Verify with Agent ID", url: deepLink(d, packVerify(chat.id, sent.message_id)) }]],
-    },
-  }).catch(() => undefined);
+/** Groups with "Approve new members" on: approve seat holders, send everyone else the agent instruction. */
+async function onJoinRequest(req: ChatJoinRequest, d: Deps) {
+  const room = roomTag(d.tagSecret, req.chat.id);
+  const pass = passTag(d.tagSecret, req.chat.id, req.from.id);
+  const seat = await d.chain.check(room, pass);
+  if (seat.valid) {
+    await d.tg("approveChatJoinRequest", { chat_id: req.chat.id, user_id: req.from.id });
+    return;
+  }
+  await sendInstructions(req.user_chat_id, req.from.id, req.chat.id, undefined, req.chat.title ?? "the group", d, seat.holder !== ZERO);
+}
+
+/**
+ * The activity gate. Returns true when the message was from an account that lost its seat; the
+ * account is muted, the message removed, and a verify button posted.
+ */
+async function guard(msg: Message, d: Deps): Promise<boolean> {
+  const u = msg.from;
+  if (!u || u.is_bot || msg.sender_chat || msg.new_chat_members || msg.left_chat_member) return false;
+  const key = `${msg.chat.id}:${u.id}`;
+  const now = (d.now ?? Date.now)();
+  if ((d.memo?.get(key) ?? 0) > now) return false;
+
+  let st;
+  try {
+    st = await d.chain.status(roomTag(d.tagSecret, msg.chat.id), passTag(d.tagSecret, msg.chat.id, u.id));
+  } catch (e) {
+    d.log?.("status read failed", e instanceof Error ? e.message : e);
+    return false; // the chain is unreachable: never punish a member for our outage
+  }
+  // Never verified (members from before Wicket) or verified and still valid: leave alone.
+  if (!st.used || st.valid) {
+    remember(d, key, now + RECHECK_MS);
+    return false;
+  }
+  if (!(await mute(msg.chat.id, u.id, d))) {
+    remember(d, key, now + RECHECK_MS); // owner or admin: cannot be muted
+    return false;
+  }
+  await d.tg("deleteMessage", { chat_id: msg.chat.id, message_id: msg.message_id }).catch(() => undefined);
+  await postGate(
+    msg.chat.id,
+    u,
+    `${mention(u)} is muted: the Agent ID seat behind this account was moved to another account or no longer passes the check.\n\nVerify again to speak.`,
+    d,
+  );
+  return true;
 }
 
 async function onGroupCommand(msg: Message, cmd: string, d: Deps) {
@@ -163,16 +215,16 @@ async function onGroupCommand(msg: Message, cmd: string, d: Deps) {
   }
 }
 
-// ---- private chat ---------------------------------------------------------------------------
+// ---- messages -------------------------------------------------------------------------------
 
-async function onText(msg: Message, d: Deps) {
-  const [rawCmd, arg] = msg.text!.trim().split(/\s+/, 2);
-  const cmd = rawCmd.toLowerCase().replace(new RegExp(`@${d.botUsername}$`, "i"), "");
-  if (msg.chat.type === "group" || msg.chat.type === "supergroup") {
-    if (cmd.startsWith("/")) await onGroupCommand(msg, cmd, d);
+async function onMessage(msg: Message, d: Deps) {
+  if (isGroup(msg.chat)) {
+    if (await guard(msg, d)) return;
+    if (msg.text?.startsWith("/")) await onGroupCommand(msg, command(msg.text, d)[0], d);
     return;
   }
-  if (msg.chat.type !== "private" || !msg.from) return;
+  if (msg.chat.type !== "private" || !msg.from || !msg.text) return;
+  const [cmd, arg] = command(msg.text, d);
   if (cmd === "/start" && arg) {
     const v = unpackVerify(arg);
     if (v) return await startVerify(msg.from, v.chatId, v.msgId, d);
@@ -195,6 +247,13 @@ async function onText(msg: Message, d: Deps) {
   });
 }
 
+function command(text: string, d: Deps): [string, string | undefined] {
+  const [raw, arg] = text.trim().split(/\s+/, 2);
+  return [raw.toLowerCase().replace(new RegExp(`@${d.botUsername}$`, "i"), ""), arg];
+}
+
+// ---- private chat ---------------------------------------------------------------------------
+
 async function startVerify(user: User, chatId: number, msgId: number | undefined, d: Deps) {
   let title = "the group";
   try {
@@ -210,22 +269,32 @@ async function startVerify(user: User, chatId: number, msgId: number | undefined
     return;
   }
 
-  const room = roomTag(d.tagSecret, chatId);
-  const pass = passTag(d.tagSecret, chatId, user.id);
-  const seat = await d.chain.check(room, pass);
+  const seat = await d.chain.check(roomTag(d.tagSecret, chatId), passTag(d.tagSecret, chatId, user.id));
   if (seat.valid) {
     await admit(user, chatId, msgId, seat.holder, title, d);
     return;
   }
+  await sendInstructions(user.id, user.id, chatId, msgId, title, d, seat.holder !== ZERO);
+}
 
-  const data = enterCalldata(room, pass);
+async function sendInstructions(
+  to: number,
+  userId: number,
+  chatId: number,
+  msgId: number | undefined,
+  title: string,
+  d: Deps,
+  stale: boolean,
+) {
+  const data = enterCalldata(roomTag(d.tagSecret, chatId), passTag(d.tagSecret, chatId, userId));
   const cb = `c:${packChat(chatId)}:${msgId ? msgId.toString(36) : ""}`;
   await d.tg("sendMessage", {
-    chat_id: user.id,
+    chat_id: to,
     parse_mode: "HTML",
     disable_web_page_preview: true,
     text:
       `<b>Verify for ${esc(title)}</b>\n\n` +
+      (stale ? "The wallet that held this account's seat no longer has an Agent ID. Send this from the wallet that has your Agent ID now; it takes the seat over.\n\n" : "") +
       "<b>1.</b> Send this to your agent: Binance AI Pro, or your own agent with the Agentic Wallet skill. Developer Mode must be on.\n\n" +
       `<code>Use my Binance Agentic Wallet to call a contract on BNB Chain (binanceChainId 56).\nto: ${d.wicket}\nvalue: 0\ninputData: ${data}\nIt takes my Wicket seat for one Telegram group. Preview it and show me the result first.</code>\n\n` +
       "<b>2.</b> When your agent says the transaction is confirmed, tap <b>Check my seat</b>.\n\n" +
@@ -252,13 +321,13 @@ async function onCallback(q: CallbackQuery, d: Deps) {
   const msgId = m[2] ? parseInt(m[2], 36) : undefined;
   const seat = await d.chain.check(roomTag(d.tagSecret, chatId), passTag(d.tagSecret, chatId, q.from.id));
   if (!seat.valid) {
-    const holderGone = seat.holder !== "0x0000000000000000000000000000000000000000";
     await d.tg("answerCallbackQuery", {
       callback_query_id: q.id,
       show_alert: true,
-      text: holderGone
-        ? "This seat's wallet no longer passes the Agent ID check."
-        : "No seat yet. If your agent just sent it, wait a few seconds and tap again.",
+      text:
+        seat.holder !== ZERO
+          ? "The wallet holding this seat no longer has an Agent ID. Send the instruction from the wallet that has your Agent ID now."
+          : "No seat yet. If your agent just sent it, wait a few seconds and tap again.",
     });
     return;
   }
@@ -279,12 +348,15 @@ async function admit(
   d: Deps,
   dmMessage?: Message,
 ) {
+  // A pending join request (groups that approve new members) is approved; otherwise this is a no-op.
+  await d.tg("approveChatJoinRequest", { chat_id: chatId, user_id: user.id }).catch(() => undefined);
   await d.tg("restrictChatMember", {
     chat_id: chatId,
     user_id: user.id,
     permissions: ALL_RIGHTS,
     use_independent_chat_permissions: true,
   }).catch((e) => d.log?.("unmute failed", chatId, e instanceof TgError ? e.description : e));
+  d.memo?.delete(`${chatId}:${user.id}`);
 
   if (msgId) {
     await d.tg("editMessageText", {
@@ -297,7 +369,8 @@ async function admit(
   const text =
     `<b>You're in ${esc(title)}.</b>\n\n` +
     `Your seat is held by your Agentic Wallet ${short(holder)} on BNB Chain. Only you see this; the group just sees that you are verified.\n\n` +
-    "To move the seat to another Telegram account, ask your agent to call <code>leave</code> on the Wicket contract for this room, then verify again.";
+    "To move the seat to another Telegram account, ask your agent to call <code>leave</code> on the Wicket contract for this room, then verify the new account. " +
+    "This account is muted again the next time it speaks.";
   if (dmMessage) {
     await d.tg("editMessageText", { chat_id: dmMessage.chat.id, message_id: dmMessage.message_id, parse_mode: "HTML", text }).catch(() =>
       dm(d, user.id, text),
@@ -308,6 +381,39 @@ async function admit(
 }
 
 // ---- helpers --------------------------------------------------------------------------------
+
+async function mute(chatId: number, userId: number, d: Deps): Promise<boolean> {
+  try {
+    await d.tg("restrictChatMember", { chat_id: chatId, user_id: userId, permissions: MUTED, use_independent_chat_permissions: true });
+    return true;
+  } catch (e) {
+    d.log?.("restrict failed", chatId, e instanceof TgError ? e.description : e);
+    return false;
+  }
+}
+
+/** Post a gate message with a Verify button whose deep link carries the message id, so it can be updated later. */
+async function postGate(chatId: number, user: User, text: string, d: Deps) {
+  const sent = await d.tg<Message>("sendMessage", {
+    chat_id: chatId,
+    parse_mode: "HTML",
+    text,
+    reply_markup: { inline_keyboard: [[{ text: "Verify with Agent ID", url: deepLink(d, packVerify(chatId)) }]] },
+  });
+  await d.tg("editMessageReplyMarkup", {
+    chat_id: chatId,
+    message_id: sent.message_id,
+    reply_markup: {
+      inline_keyboard: [[{ text: "Verify with Agent ID", url: deepLink(d, packVerify(chatId, sent.message_id)) }]],
+    },
+  }).catch(() => undefined);
+}
+
+function remember(d: Deps, key: string, until: number) {
+  if (!d.memo) return;
+  if (d.memo.size >= MEMO_MAX) d.memo.clear();
+  d.memo.set(key, until);
+}
 
 function deepLink(d: Deps, param: string) {
   return `https://t.me/${d.botUsername}?start=${param}`;

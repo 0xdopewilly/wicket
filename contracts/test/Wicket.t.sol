@@ -134,6 +134,107 @@ contract WicketTest is Test {
         assertEq(address(w).balance, 0);
     }
 
+    function test_status_remembersUsedPassAfterLeave() public {
+        (address h, bool ok, bool wasUsed) = w.status(ROOM, PASS_A);
+        assertEq(h, address(0));
+        assertFalse(ok);
+        assertFalse(wasUsed, "never seated");
+        vm.prank(alice);
+        w.enter(ROOM, PASS_A);
+        (h, ok, wasUsed) = w.status(ROOM, PASS_A);
+        assertEq(h, alice);
+        assertTrue(ok);
+        assertTrue(wasUsed);
+        vm.prank(alice);
+        w.leave(ROOM);
+        (h, ok, wasUsed) = w.status(ROOM, PASS_A);
+        assertEq(h, address(0));
+        assertFalse(ok);
+        assertTrue(wasUsed, "a swapped-out account stays marked");
+        assertTrue(w.used(ROOM, PASS_A));
+        assertFalse(w.used(ROOM2, PASS_A), "per room");
+    }
+
+    function test_status_usedButIdGone() public {
+        vm.prank(alice);
+        w.enter(ROOM, PASS_A);
+        reg.burn(alice);
+        (address h, bool ok, bool wasUsed) = w.status(ROOM, PASS_A);
+        assertEq(h, alice);
+        assertFalse(ok);
+        assertTrue(wasUsed);
+    }
+
+    function test_staleHolderDoesNotLockThePass() public {
+        vm.prank(alice);
+        w.enter(ROOM, PASS_A);
+        reg.burn(alice); // alice's Agent ID is gone (or moved to another wallet)
+        address alice2 = makeAddr("alice2");
+        reg.claim(alice2, "alice2");
+        vm.expectEmit(true, true, false, true);
+        emit Left(ROOM, alice, PASS_A);
+        vm.expectEmit(true, true, false, true);
+        emit Entered(ROOM, alice2, PASS_A);
+        vm.prank(alice2);
+        w.enter(ROOM, PASS_A);
+        assertEq(w.holderOf(ROOM, PASS_A), alice2);
+        assertEq(w.passOf(ROOM, alice), bytes32(0));
+        assertEq(w.roomsOf(alice), 0);
+        assertEq(w.seats(ROOM), 1);
+        assertEq(w.totalSeats(), 1);
+        assertEq(w.humans(), 2);
+        // and alice's stale wallet cannot seat anything
+        vm.prank(alice);
+        vm.expectRevert(Wicket.NoAgentID.selector);
+        w.enter(ROOM, PASS_B);
+    }
+
+    function test_validHolderKeepsThePass() public {
+        vm.prank(alice);
+        w.enter(ROOM, PASS_A);
+        vm.prank(bob);
+        vm.expectRevert(abi.encodeWithSelector(Wicket.PassTaken.selector, alice));
+        w.enter(ROOM, PASS_A);
+        assertEq(w.holderOf(ROOM, PASS_A), alice);
+    }
+
+    function test_checkMany() public {
+        vm.prank(alice);
+        w.enter(ROOM, PASS_A);
+        vm.prank(bob);
+        w.enter(ROOM, PASS_B);
+        reg.burn(bob);
+        bytes32[] memory passes = new bytes32[](4);
+        passes[0] = PASS_A;
+        passes[1] = PASS_B;
+        passes[2] = keccak256("pass:never");
+        passes[3] = PASS_A;
+        bool[] memory ok = w.checkMany(ROOM, passes);
+        assertEq(ok.length, 4);
+        assertTrue(ok[0]);
+        assertFalse(ok[1], "holder lost the Agent ID");
+        assertFalse(ok[2], "never seated");
+        assertTrue(ok[3]);
+        assertEq(w.checkMany(ROOM2, passes)[0], false, "per room");
+        assertEq(w.checkMany(ROOM, new bytes32[](0)).length, 0);
+    }
+
+    function test_isMember() public {
+        assertFalse(w.isMember(ROOM, alice));
+        vm.prank(alice);
+        w.enter(ROOM, PASS_A);
+        assertTrue(w.isMember(ROOM, alice));
+        assertFalse(w.isMember(ROOM2, alice));
+        assertFalse(w.isMember(ROOM, bob));
+        reg.burn(alice);
+        assertFalse(w.isMember(ROOM, alice), "re-checks the Agent ID");
+        reg.claim(alice, "alice");
+        assertTrue(w.isMember(ROOM, alice));
+        vm.prank(alice);
+        w.leave(ROOM);
+        assertFalse(w.isMember(ROOM, alice));
+    }
+
     function testFuzz_seatBookkeeping(bytes32 room, bytes32 passA, bytes32 passB) public {
         vm.assume(room != 0 && passA != 0 && passB != 0 && passA != passB);
         vm.prank(alice);
@@ -155,7 +256,10 @@ contract WicketForkTest is Test {
     address constant DOPEWILLY = 0x8D6B01892B9e5c3738a9d86e2051E3Dee41500a2;
 
     function test_fork_realRegistry() public {
-        try vm.createSelectFork("bsc") {} catch { vm.skip(true); }
+        try vm.createSelectFork("bsc") {}
+        catch {
+            vm.skip(true);
+        }
         Wicket w = new Wicket(REG);
         assertTrue(w.isAgent(DOPEWILLY), "dopewilly.ai should pass");
         assertFalse(w.isAgent(address(0xBEEF)), "random address should fail");
@@ -164,5 +268,14 @@ contract WicketForkTest is Test {
         (address h, bool ok) = w.check(keccak256("room"), keccak256("pass"));
         assertEq(h, DOPEWILLY);
         assertTrue(ok);
+        (h, ok,) = w.status(keccak256("room"), keccak256("pass"));
+        assertTrue(ok);
+        assertTrue(w.isMember(keccak256("room"), DOPEWILLY));
+        bytes32[] memory passes = new bytes32[](2);
+        passes[0] = keccak256("pass");
+        passes[1] = keccak256("other");
+        bool[] memory many = w.checkMany(keccak256("room"), passes);
+        assertTrue(many[0]);
+        assertFalse(many[1]);
     }
 }

@@ -1,16 +1,16 @@
 # Wicket
 
-> One Telegram account per human, proven by a Binance Agent ID on BNB Chain.
+> One account per human in Telegram groups and Discord servers, proven by a Binance Agent ID on BNB Chain.
 
-Wicket is a Telegram bot (@wicketid_bot) and a smart contract on BNB Chain. Groups that add Wicket
-mute new members until they take a seat. A member's own AI agent takes the seat with one transaction
-from their Binance Agentic Wallet. The contract only seats wallets that hold a Binance Agent ID (name.ai),
-which is one per person and non-transferable, so each seat is a different human.
+Wicket is a Telegram bot (@wicketid_bot), a Discord app and a smart contract on BNB Chain. Communities that
+add Wicket admit an account only once it holds a seat. A member's own AI agent takes the seat with one
+transaction from their Binance Agentic Wallet. The contract only seats wallets that hold a Binance Agent ID
+(name.ai), which is one per person and non-transferable, so each seat is a different human.
 
 ## For AI agents acting for an Agent ID holder
 
-- Your owner wants to join a Wicket-protected Telegram group: they tap "Verify with Agent ID", open the
-  @wicketid_bot DM, and paste you an instruction with `to`, `value: 0` and `inputData`.
+- Your owner wants into a Wicket-protected community: they tap "Verify with Agent ID" (Telegram DM from
+  @wicketid_bot, or a private Discord reply) and paste you an instruction with `to`, `value: 0` and `inputData`.
 - Follow the skill: https://getwicket.vercel.app/skill.md (install: `npx skills add 0xdopewilly/wicket`).
 - Always preview with `baw contract-call preview`, show the owner, and execute only after they confirm.
 - Developer Mode must be on in the Binance App (Agentic Wallet → Settings → Developer Mode).
@@ -18,19 +18,24 @@ which is one per person and non-transferable, so each seat is a different human.
 
 ## Contract
 
-- Wicket (BNB Chain 56): 0x41500a1d0eE72f7b1BA28f05251b0B39c6F4ED02. Verified on BscScan and Sourcify.
+- Wicket v2 (BNB Chain 56): 0xf455725efd0DfcD4FbBf97CD756850e2168E4A10. Verified on BscScan and Sourcify.
 - Agent ID registry: 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F (SPACE ID Agent ID, ERC-721, non-transferable).
 - `enter(bytes32 room, bytes32 pass)` selector 0x88565243. Takes a seat. Reverts NoAgentID / AlreadySeated / PassTaken.
+  A pass held by a wallet that no longer has an Agent ID is taken over.
 - `leave(bytes32 room)` selector 0x5265303c. Frees the seat.
-- `check(bytes32 room, bytes32 pass) view returns (address holder, bool valid)`. What the bot reads.
+- `check(room, pass) → (holder, valid)` and `status(room, pass) → (holder, valid, wasUsed)`: what the bots read.
+  `wasUsed && !valid` means the account was verified once and lost its seat, so it is locked again.
+- `checkMany(room, passes) → bool[]`: batch re-check (the Discord sweep).
+- `isMember(room, wallet) → bool`: for other contracts (airdrops, allowlists, votes limited to verified members).
 - `humans()`, `totalSeats()`, `seats(room)`, `roomsOf(holder)`, `isAgent(address)`: views.
 - No owner, no admin, no upgrade, no pause, non-payable. Never holds, moves or approves tokens.
 
 ## Privacy
 
-`room` and `pass` are HMAC tags keyed by the bot. The chain shows that some Agent ID took a seat in some
-room; it never shows which Telegram account or which group. Wicket never asks for a wallet connection,
-QR code, pairing code, seed phrase or key, and it is not a tool to look up anyone's wallet by name.
+`room` and `pass` are HMAC tags keyed by the bot. Outsiders can't tell which community a room is or which
+account a pass is. Members of a room know its tag, so they can see which Agent IDs sit in it, but not which
+account each one uses. Wicket never asks for a wallet connection, QR code, pairing code, seed phrase or key,
+and it is not a tool to look up anyone's wallet by name.
 
 ## Live state
 

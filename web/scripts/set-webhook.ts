@@ -10,7 +10,7 @@ console.log(
   await tg("setWebhook", {
     url,
     secret_token: cfg.webhookSecret,
-    allowed_updates: ["message", "callback_query", "chat_member", "my_chat_member"],
+    allowed_updates: ["message", "callback_query", "chat_member", "my_chat_member", "chat_join_request"],
     drop_pending_updates: true,
   }),
 );

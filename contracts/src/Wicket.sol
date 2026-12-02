@@ -20,8 +20,13 @@ interface IAgentID {
 ///         - One seat per Agent ID per room: one human cannot verify a second chat account.
 ///         - One Agent ID per pass: a chat account cannot be backed by two humans.
 ///         - A holder can leave a room at any time, which frees the seat and the pass.
+///         - A pass remembers that it once held a seat, so a bot can tell "never verified" apart
+///           from "verified, then lost the seat" and re-lock an account that was swapped out.
+///         - A seat whose holder no longer passes the Agent ID check does not block the pass: the
+///           next valid holder who enters with that pass takes it over.
 ///
 ///         Tags are HMACs keyed by the bot, so nothing here links a chat account to a wallet.
+///         Other contracts can use `isMember(room, who)` to require a verified member of a room.
 ///
 /// @dev    Permissions disclosure: there is no owner, admin, pause, upgrade, mint, fee or withdraw.
 ///         Every function is non-payable; the contract never holds, moves or approves tokens.
@@ -29,10 +34,15 @@ interface IAgentID {
 contract Wicket {
     IAgentID public immutable AGENT_ID;
 
+    /// @dev Holder and "ever seated" flag share one storage slot.
+    struct Seat {
+        address holder;
+        bool used;
+    }
+
     /// @notice The pass a holder took in a room (zero when the holder has no seat there).
     mapping(bytes32 room => mapping(address holder => bytes32 pass)) public passOf;
-    /// @notice The holder behind a pass in a room (zero when the pass is free).
-    mapping(bytes32 room => mapping(bytes32 pass => address holder)) public holderOf;
+    mapping(bytes32 room => mapping(bytes32 pass => Seat)) private _seat;
     /// @notice Seats currently taken in a room.
     mapping(bytes32 room => uint256 count) public seats;
     /// @notice Rooms a holder currently sits in.
@@ -64,11 +74,16 @@ contract Wicket {
         if (!isAgent(msg.sender)) revert NoAgentID();
         bytes32 current = passOf[room][msg.sender];
         if (current != bytes32(0)) revert AlreadySeated(current);
-        address taken = holderOf[room][pass];
-        if (taken != address(0)) revert PassTaken(taken);
+        address taken = _seat[room][pass].holder;
+        if (taken != address(0)) {
+            // A holder who still passes keeps the pass. A holder who no longer does (Agent ID gone
+            // or moved) would otherwise lock this chat account out forever, so the seat is freed.
+            if (isAgent(taken)) revert PassTaken(taken);
+            _vacate(room, taken, pass);
+        }
 
         passOf[room][msg.sender] = pass;
-        holderOf[room][pass] = msg.sender;
+        _seat[room][pass] = Seat(msg.sender, true);
         unchecked {
             ++seats[room];
             ++roomsOf[msg.sender];
@@ -87,21 +102,58 @@ contract Wicket {
     function leave(bytes32 room) external {
         bytes32 pass = passOf[room][msg.sender];
         if (pass == bytes32(0)) revert NotSeated();
-        delete passOf[room][msg.sender];
-        delete holderOf[room][pass];
-        unchecked {
-            --seats[room];
-            --roomsOf[msg.sender];
-            --totalSeats;
-        }
-        emit Left(room, msg.sender, pass);
+        _vacate(room, msg.sender, pass);
     }
 
-    /// @notice What a bot asks before admitting a member: who holds this pass, and is that
-    ///         address still a valid Agent ID holder.
+    function _vacate(bytes32 room, address holder, bytes32 pass) private {
+        delete passOf[room][holder];
+        _seat[room][pass].holder = address(0); // `used` stays set
+        unchecked {
+            --seats[room];
+            --roomsOf[holder];
+            --totalSeats;
+        }
+        emit Left(room, holder, pass);
+    }
+
+    /// @notice The holder behind a pass in a room (zero when the pass is free).
+    function holderOf(bytes32 room, bytes32 pass) external view returns (address) {
+        return _seat[room][pass].holder;
+    }
+
+    /// @notice Whether a pass has ever held a seat in a room.
+    function used(bytes32 room, bytes32 pass) external view returns (bool) {
+        return _seat[room][pass].used;
+    }
+
+    /// @notice Who holds this pass, and is that address still a valid Agent ID holder.
     function check(bytes32 room, bytes32 pass) external view returns (address holder, bool valid) {
-        holder = holderOf[room][pass];
+        holder = _seat[room][pass].holder;
         valid = holder != address(0) && isAgent(holder);
+    }
+
+    /// @notice `check` plus whether the pass ever held a seat. `used && !valid` means the chat
+    ///         account was verified once and has since lost its seat.
+    function status(bytes32 room, bytes32 pass) external view returns (address holder, bool valid, bool wasUsed) {
+        Seat memory s = _seat[room][pass];
+        holder = s.holder;
+        valid = holder != address(0) && isAgent(holder);
+        wasUsed = s.used;
+    }
+
+    /// @notice `check(room, pass).valid` for many passes at once (for periodic re-checks).
+    function checkMany(bytes32 room, bytes32[] calldata passes) external view returns (bool[] memory valid) {
+        valid = new bool[](passes.length);
+        for (uint256 i; i < passes.length; ++i) {
+            address holder = _seat[room][passes[i]].holder;
+            valid[i] = holder != address(0) && isAgent(holder);
+        }
+    }
+
+    /// @notice True when `who` holds a seat in `room` and still passes the Agent ID check.
+    ///         For other contracts: gate an airdrop, an allowlist or a vote to verified members.
+    function isMember(bytes32 room, address who) external view returns (bool) {
+        return passOf[room][who] != bytes32(0) && isAgent(who);
     }
 
     /// @notice True when `who` holds an Agent ID and its handle resolves back to `who`.

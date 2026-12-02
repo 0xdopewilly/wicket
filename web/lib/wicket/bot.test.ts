@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { decodeFunctionData } from "viem";
 import { WICKET_ABI } from "./abi.ts";
 import { handleUpdate, type Deps, type Update } from "./bot.ts";
-import type { Chain, Seat } from "./chain.ts";
+import type { Chain, Seat, SeatStatus } from "./chain.ts";
 import { enterCalldata, packVerify, passTag, roomTag, unpackChat, unpackVerify, packChat } from "./tags.ts";
 
 const SECRET = "test-secret";
@@ -15,8 +15,9 @@ const ZERO = "0x0000000000000000000000000000000000000000" as const;
 
 type Call = { method: string; params: Record<string, any> };
 
-function harness(seats: Map<string, Seat> = new Map()) {
+function harness(seats: Map<string, Seat> = new Map(), used: Set<string> = new Set()) {
   const calls: Call[] = [];
+  const reads = { status: 0 };
   let nextMsg = 100;
   const tg = (async (method: string, params: Record<string, any> = {}) => {
     calls.push({ method, params });
@@ -29,6 +30,15 @@ function harness(seats: Map<string, Seat> = new Map()) {
     async check(room, pass) {
       return seats.get(`${room}:${pass}`) ?? { holder: ZERO, valid: false };
     },
+    async status(room, pass): Promise<SeatStatus> {
+      reads.status++;
+      const key = `${room}:${pass}`;
+      const seat = seats.get(key) ?? { holder: ZERO, valid: false };
+      return { ...seat, used: used.has(key) || seat.holder !== ZERO };
+    },
+    async checkMany(room, passes) {
+      return passes.map((p) => seats.get(`${room}:${p}`)?.valid ?? false);
+    },
     async seats() {
       return 3n;
     },
@@ -36,8 +46,18 @@ function harness(seats: Map<string, Seat> = new Map()) {
       return { humans: 41n, totalSeats: 57n };
     },
   };
-  const deps: Deps = { tg, chain, tagSecret: SECRET, botUsername: "WicketGateBot", wicket: WICKET, siteUrl: "https://wicket.example" };
-  return { calls, deps, seats };
+  let clock = 1_000_000;
+  const deps: Deps = {
+    tg,
+    chain,
+    tagSecret: SECRET,
+    botUsername: "WicketGateBot",
+    wicket: WICKET,
+    siteUrl: "https://wicket.example",
+    memo: new Map(),
+    now: () => clock,
+  };
+  return { calls, deps, seats, used, reads, tick: (ms: number) => (clock += ms) };
 }
 
 const seatKey = (chat: number, user: number) => `${roomTag(SECRET, chat)}:${passTag(SECRET, chat, user)}`;
@@ -175,7 +195,7 @@ test("a seat whose wallet lost its Agent ID is refused", async () => {
     { update_id: 5, callback_query: { id: "q", from: ALICE, data: `c:${packChat(CHAT)}:` } },
     h.deps,
   );
-  assert.match(h.calls[0].params.text, /no longer passes/);
+  assert.match(h.calls[0].params.text, /no longer has an Agent ID/);
 });
 
 test("forged callback data is ignored", async () => {
@@ -230,3 +250,139 @@ test("further admin-rights edits do not repeat the announcement", async () => {
 });
 
 type ChatMemberLike = { status: string; can_restrict_members?: boolean };
+
+// ---- activity gate (v2: the chain remembers passes that once held a seat) ----------------------
+
+const BOB = { id: 5151, first_name: "Bob" };
+const groupMsg = (from: Record<string, any> = BOB, extra: Record<string, any> = {}): Update => ({
+  update_id: 20,
+  message: { message_id: 77, chat: { id: CHAT, type: "supergroup", title: "Agent Lounge" }, from: from as any, text: "gm", ...extra },
+});
+
+test("members from before Wicket (never seated) can talk; the result is cached", async () => {
+  const h = harness();
+  await handleUpdate(groupMsg(), h.deps);
+  await handleUpdate(groupMsg(), h.deps);
+  assert.equal(h.calls.length, 0);
+  assert.equal(h.reads.status, 1, "second message served from the memo");
+  h.tick(3 * 60_000 + 1);
+  await handleUpdate(groupMsg(), h.deps);
+  assert.equal(h.reads.status, 2, "re-checked after the memo expires");
+});
+
+test("a verified member with a live seat can talk", async () => {
+  const h = harness(new Map([[seatKey(CHAT, BOB.id), { holder: HOLDER, valid: true }]]));
+  await handleUpdate(groupMsg(), h.deps);
+  assert.equal(h.calls.length, 0);
+});
+
+test("an account whose seat was moved away is muted, its message deleted, and a verify button posted", async () => {
+  const h = harness(new Map(), new Set([seatKey(CHAT, BOB.id)]));
+  await handleUpdate(groupMsg(), h.deps);
+  const methods = h.calls.map((c) => c.method);
+  assert.deepEqual(methods, ["restrictChatMember", "deleteMessage", "sendMessage", "editMessageReplyMarkup"]);
+  assert.equal(h.calls[0].params.permissions.can_send_messages, false);
+  assert.equal(h.calls[1].params.message_id, 77);
+  assert.match(h.calls[2].params.text, /muted: the Agent ID seat behind this account was moved/);
+  assert.equal(h.calls[3].params.reply_markup.inline_keyboard[0][0].url, `https://t.me/WicketGateBot?start=${packVerify(CHAT, 100)}`);
+});
+
+test("an account whose seat holder lost the Agent ID is muted too", async () => {
+  const h = harness(new Map([[seatKey(CHAT, BOB.id), { holder: HOLDER, valid: false }]]));
+  await handleUpdate(groupMsg(), h.deps);
+  assert.equal(h.calls[0].method, "restrictChatMember");
+  assert.equal(h.calls[1].method, "deleteMessage");
+});
+
+test("a group command from a swapped-out account is not answered", async () => {
+  const h = harness(new Map(), new Set([seatKey(CHAT, BOB.id)]));
+  await handleUpdate(groupMsg(BOB, { text: "/wicket" }), h.deps);
+  assert.ok(!h.calls.some((c) => c.method === "sendMessage" && /verified human/.test(c.params.text)));
+});
+
+test("owners and admins who cannot be muted are left alone, and not re-read every message", async () => {
+  const h = harness(new Map(), new Set([seatKey(CHAT, BOB.id)]));
+  const tg = h.deps.tg;
+  h.deps.tg = (async (m: string, p?: Record<string, unknown>) => {
+    if (m === "restrictChatMember") throw new Error("can't restrict chat owner");
+    return tg(m, p);
+  }) as Deps["tg"];
+  await handleUpdate(groupMsg(), h.deps);
+  await handleUpdate(groupMsg(), h.deps);
+  assert.deepEqual(h.calls.map((c) => c.method), []);
+  assert.equal(h.reads.status, 1);
+});
+
+test("if BNB Chain cannot be read, nobody is punished", async () => {
+  const h = harness();
+  h.deps.chain.status = async () => {
+    throw new Error("rpc down");
+  };
+  await handleUpdate(groupMsg(BOB, { text: "/verify" }), h.deps);
+  assert.deepEqual(h.calls.map((c) => c.method), ["sendMessage"], "the command still works");
+});
+
+test("bots, channel posts and service messages are never checked", async () => {
+  const h = harness(new Map(), new Set([seatKey(CHAT, BOB.id)]));
+  await handleUpdate(groupMsg({ id: 9, first_name: "bot", is_bot: true }), h.deps);
+  await handleUpdate(groupMsg(BOB, { sender_chat: { id: -100, type: "channel" } }), h.deps);
+  await handleUpdate(groupMsg(BOB, { new_chat_members: [BOB], text: undefined }), h.deps);
+  assert.equal(h.reads.status, 0);
+  assert.equal(h.calls.length, 0);
+});
+
+test("media messages (no text) are checked too", async () => {
+  const h = harness(new Map(), new Set([seatKey(CHAT, BOB.id)]));
+  await handleUpdate(groupMsg(BOB, { text: undefined }), h.deps);
+  assert.equal(h.calls[0].method, "restrictChatMember");
+});
+
+test("verifying again clears the memo and unmutes", async () => {
+  const h = harness(new Map(), new Set([seatKey(CHAT, BOB.id)]));
+  await handleUpdate(groupMsg(), h.deps);
+  h.seats.set(seatKey(CHAT, BOB.id), { holder: HOLDER, valid: true });
+  h.calls.length = 0;
+  await handleUpdate({ update_id: 21, callback_query: { id: "q", from: BOB, data: `c:${packChat(CHAT)}:${(100).toString(36)}` } }, h.deps);
+  const unmute = h.calls.find((c) => c.method === "restrictChatMember")!;
+  assert.equal(unmute.params.permissions.can_send_messages, true);
+  assert.equal(h.deps.memo!.has(`${CHAT}:${BOB.id}`), false);
+  h.calls.length = 0;
+  await handleUpdate(groupMsg(), h.deps);
+  assert.equal(h.calls.length, 0, "talks freely again");
+});
+
+// ---- join requests ("Approve new members") ---------------------------------------------------
+
+const joinRequest = (): Update => ({
+  update_id: 30,
+  chat_join_request: { chat: { id: CHAT, type: "supergroup", title: "Agent Lounge" }, from: BOB, user_chat_id: BOB.id, date: 0 },
+});
+
+test("a join request from a seat holder is approved straight away", async () => {
+  const h = harness(new Map([[seatKey(CHAT, BOB.id), { holder: HOLDER, valid: true }]]));
+  await handleUpdate(joinRequest(), h.deps);
+  assert.deepEqual(h.calls.map((c) => c.method), ["approveChatJoinRequest"]);
+  assert.equal(h.calls[0].params.user_id, BOB.id);
+});
+
+test("a join request without a seat gets the agent instruction by DM, and Check my seat approves it", async () => {
+  const h = harness();
+  await handleUpdate(joinRequest(), h.deps);
+  assert.deepEqual(h.calls.map((c) => c.method), ["sendMessage"]);
+  const msg = h.calls[0];
+  assert.equal(msg.params.chat_id, BOB.id);
+  assert.ok(msg.params.text.includes(enterCalldata(roomTag(SECRET, CHAT), passTag(SECRET, CHAT, BOB.id))));
+  assert.ok(msg.params.text.includes("Agent Lounge"));
+  const cb: string = msg.params.reply_markup.inline_keyboard[0][0].callback_data;
+
+  h.seats.set(seatKey(CHAT, BOB.id), { holder: HOLDER, valid: true });
+  h.calls.length = 0;
+  await handleUpdate({ update_id: 31, callback_query: { id: "q", from: BOB, data: cb } }, h.deps);
+  assert.ok(h.calls.some((c) => c.method === "approveChatJoinRequest" && c.params.user_id === BOB.id));
+});
+
+test("a stale seat (holder lost the Agent ID) tells the member how to take it over", async () => {
+  const h = harness(new Map([[seatKey(CHAT, BOB.id), { holder: HOLDER, valid: false }]]));
+  await handleUpdate(joinRequest(), h.deps);
+  assert.match(h.calls[0].params.text, /takes the seat over/);
+});

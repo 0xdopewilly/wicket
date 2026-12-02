@@ -48,3 +48,13 @@ export function unpackVerify(s: string): { chatId: number; msgId?: number } | nu
   const msgId = m[2] ? parseInt(m[2], 36) : undefined;
   return { chatId, msgId };
 }
+
+// Discord rooms and passes live in their own namespace, so a Discord server and a Telegram chat
+// can never share a room even if their ids collide. Ids are snowflakes, kept as strings.
+export function discordRoomTag(secret: string, guildId: string): Hex {
+  return hmac(secret, `wicket:room:v1:discord:${guildId}`);
+}
+
+export function discordPassTag(secret: string, guildId: string, userId: string): Hex {
+  return hmac(secret, `wicket:pass:v1:discord:${guildId}:${userId}`);
+}
