@@ -1,3 +1,51 @@
-export default function Home() {
-  return <main>Wicket</main>;
+import { createPublicClient, fallback, http } from "viem";
+import { bsc } from "viem/chains";
+import { Hero } from "@/components/home/Hero.tsx";
+import { Crowd } from "@/components/home/Crowd.tsx";
+import { Rail } from "@/components/home/Rail.tsx";
+import { Relock } from "@/components/home/Relock.tsx";
+import { Depth } from "@/components/home/Depth.tsx";
+import { Builders } from "@/components/home/Builders.tsx";
+import { Privacy } from "@/components/home/Privacy.tsx";
+import { GetAgentId } from "@/components/home/GetAgentId.tsx";
+import { Finale } from "@/components/home/Finale.tsx";
+import { Footer } from "@/components/Footer.tsx";
+import { WICKET_ABI } from "@/lib/wicket/abi.ts";
+import { SITE } from "@/lib/site.ts";
+
+export const revalidate = 30;
+
+export type Live = { humans: number; seats: number; block: number } | null;
+
+async function live(): Promise<Live> {
+  try {
+    const rpcs = (process.env.BSC_RPC ?? "https://bsc-rpc.publicnode.com,https://bsc-dataseed.bnbchain.org").split(",");
+    const client = createPublicClient({ chain: bsc, transport: fallback(rpcs.map((u) => http(u.trim(), { timeout: 5000 }))) });
+    const [humans, seats, block] = await Promise.all([
+      client.readContract({ address: SITE.contract, abi: WICKET_ABI, functionName: "humans" }),
+      client.readContract({ address: SITE.contract, abi: WICKET_ABI, functionName: "totalSeats" }),
+      client.getBlockNumber(),
+    ]);
+    return { humans: Number(humans), seats: Number(seats), block: Number(block) };
+  } catch {
+    return null;
+  }
+}
+
+export default async function Home() {
+  const stats = await live();
+  return (
+    <main>
+      <Hero stats={stats} />
+      <Crowd />
+      <Rail />
+      <Relock />
+      <Depth />
+      <Builders />
+      <Privacy />
+      <GetAgentId />
+      <Finale />
+      <Footer />
+    </main>
+  );
 }

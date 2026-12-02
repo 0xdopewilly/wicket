@@ -1,0 +1,236 @@
+/* Wicket. Binance palette (dark is the default), IBM Plex. */
+
+:root {
+  --yellow: #f0b90b;
+  --yellow-hi: #fcd535;
+  --on-yellow: #0b0e11;
+  --green: #0ecb81;
+  --red: #f6465d;
+
+  --bg: #0b0e11;
+  --bg-2: #181a20;
+  --bg-3: #1e2329;
+  --line: #2b3139;
+  --text: #eaecef;
+  --muted: #848e9c;
+  --ghost: #474d57;
+  --glass: rgba(24, 26, 32, 0.72);
+
+  --sans: var(--font-plex), "IBM Plex Sans", system-ui, sans-serif;
+  --mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  --gutter: clamp(16px, 4vw, 56px);
+  --max: 1320px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #ffffff;
+    --bg-2: #fafafa;
+    --bg-3: #f5f5f5;
+    --line: #eaecef;
+    --text: #1e2329;
+    --muted: #707a8a;
+    --ghost: #c9ced6;
+    --glass: rgba(255, 255, 255, 0.78);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-2: #fafafa;
+  --bg-3: #f5f5f5;
+  --line: #eaecef;
+  --text: #1e2329;
+  --muted: #707a8a;
+  --ghost: #c9ced6;
+  --glass: rgba(255, 255, 255, 0.78);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+code,
+pre {
+  font-family: var(--mono);
+}
+::selection {
+  background: var(--yellow);
+  color: var(--on-yellow);
+}
+:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* View-transition theme reveal: the new theme grows as a circle from the toggle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* ---- buttons ---------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    transform 0.5s var(--ease),
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+  will-change: transform;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-yellow {
+  background: var(--yellow);
+  color: var(--on-yellow);
+}
+.btn-yellow:hover {
+  background: var(--yellow-hi);
+}
+.btn-line {
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.btn-line:hover {
+  border-color: var(--text);
+}
+.btn-ink {
+  background: var(--on-yellow);
+  color: var(--yellow);
+}
+.btn-ink:hover {
+  background: #1e2329;
+}
+.btn .arr {
+  display: inline-block;
+  transition: transform 0.5s var(--ease);
+}
+.btn:hover .arr {
+  transform: translate(3px, -3px);
+}
+
+/* ---- the "I" ---------------------------------------------------------------- */
+/* A slot shaped like the I of the wordmark. Empty slots show a ghost outline (an empty seat);
+   the 3D I flies into whichever slot is active. Without WebGL, slots show a flat yellow I. */
+.islot {
+  display: inline-block;
+  position: relative;
+  width: 0.2em;
+  height: 0.72em;
+  margin: 0 0.07em;
+  vertical-align: baseline;
+  border-radius: 0.03em;
+  background: var(--yellow);
+}
+html.i3d .islot {
+  background: transparent;
+  box-shadow: inset 0 0 0 max(1px, 0.012em) var(--ghost);
+}
+html.i3d .islot.dashed {
+  box-shadow: none;
+  background:
+    linear-gradient(var(--ghost) 50%, transparent 0) 0 0 / max(1px, 0.012em) 8px repeat-y,
+    linear-gradient(var(--ghost) 50%, transparent 0) 100% 0 / max(1px, 0.012em) 8px repeat-y,
+    linear-gradient(90deg, var(--ghost) 50%, transparent 0) 0 0 / 8px max(1px, 0.012em) repeat-x,
+    linear-gradient(90deg, var(--ghost) 50%, transparent 0) 0 100% / 8px max(1px, 0.012em) repeat-x;
+}
+
+/* ---- type -------------------------------------------------------------------- */
+.kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: clamp(40px, 6.2vw, 92px);
+  line-height: 0.98;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.kicker .islot {
+  flex: none;
+  transform: translateY(0.02em);
+}
+.lede {
+  color: var(--muted);
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.5;
+  max-width: 60ch;
+}
+.lede b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---- clip reveal ---------------------------------------------------------- */
+.rv {
+  display: block;
+  overflow: clip;
+}
+.rv > span {
+  display: inline-block;
+  transform: translateY(105%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv > span {
+    transform: none !important;
+  }
+}

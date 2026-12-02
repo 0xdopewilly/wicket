@@ -1,0 +1,38 @@
+.h {
+  margin: 0 0 18px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.list li {
+  position: relative;
+  padding: 16px 0 16px 30px;
+  border-bottom: 1px solid var(--line);
+  font-size: 17px;
+}
+.list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 25px;
+  width: 14px;
+  height: 2px;
+  background: var(--red);
+}
+.soft li {
+  color: var(--muted);
+}
+.soft li::before {
+  background: var(--yellow);
+  width: 4px;
+  height: 12px;
+  top: 21px;
+  left: 6px;
+  border-radius: 1px;
+}

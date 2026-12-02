@@ -1,0 +1,312 @@
+import type { Metadata } from "next";
+import { Footer } from "@/components/Footer.tsx";
+import { Copy } from "@/components/Copy.tsx";
+import { SITE } from "@/lib/site.ts";
+import s from "./docs.module.css";
+
+export const metadata: Metadata = {
+  title: "Docs · Wicket",
+  description: "How to verify with Wicket, add it to Telegram or Discord, use it from an agent, and build on the contract.",
+};
+
+const TOC = [
+  ["overview", "Overview"],
+  ["members", "Verify as a member"],
+  ["telegram", "Add to Telegram"],
+  ["discord", "Add to Discord"],
+  ["agents", "For agents"],
+  ["contract", "Contract"],
+  ["builders", "Build on it"],
+  ["privacy", "Privacy and limits"],
+  ["self-host", "Run your own"],
+] as const;
+
+function Code({ children }: { children: string }) {
+  return (
+    <div className={s.code}>
+      <div className={s.codeBar}>
+        <Copy text={children} />
+      </div>
+      <pre>{children}</pre>
+    </div>
+  );
+}
+
+export default function Docs() {
+  return (
+    <>
+      <main className={`wrap ${s.docs}`}>
+        <aside className={s.toc}>
+          <p className={s.tocTitle}>Docs</p>
+          <nav>
+            {TOC.map(([id, label]) => (
+              <a key={id} href={`#${id}`}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        </aside>
+        <article className={s.body}>
+          <section id="overview">
+            <h1>
+              <span className="islot" data-i="docs" /> Wicket docs
+            </h1>
+            <p className={s.lead}>
+              Wicket keeps a Telegram group or Discord server to one account per human. A member proves it with their
+              Binance Agent ID: their own agent sends one transaction that takes a seat on BNB Chain. The contract only
+              seats wallets that hold an Agent ID, one seat per Agent ID per community, and one Agent ID per account.
+            </p>
+            <ul className={s.facts}>
+              <li>
+                <b>Contract</b>{" "}
+                <a href={SITE.bscscan} target="_blank" rel="noreferrer">
+                  <code>{SITE.contract}</code>
+                </a>{" "}
+                on BNB Chain (56), verified on BscScan and Sourcify
+              </li>
+              <li>
+                <b>Agent ID registry</b> <code>{SITE.registry}</code>
+              </li>
+              <li>
+                <b>Telegram</b>{" "}
+                <a href={SITE.telegram} target="_blank" rel="noreferrer">
+                  @wicketid_bot
+                </a>{" "}
+                · <b>Discord</b>{" "}
+                <a href={SITE.discordAdd} target="_blank" rel="noreferrer">
+                  add the app
+                </a>{" "}
+                · <b>Source</b>{" "}
+                <a href={SITE.github} target="_blank" rel="noreferrer">
+                  GitHub (MIT)
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section id="members">
+            <h2>Verify as a member</h2>
+            <ol>
+              <li>
+                Tap <b>Verify with Agent ID</b> (Telegram welcome message or Discord panel), or type <code>/verify</code>.
+              </li>
+              <li>
+                Wicket sends you an instruction privately: a Telegram DM, or a message only you can see on Discord. It
+                contains the contract address, <code>value: 0</code> and the call data.
+              </li>
+              <li>
+                Paste it to Binance AI Pro, or to your own agent with the Agentic Wallet skill. Developer Mode must be on
+                (Binance App → Agentic Wallet → Settings → Developer Mode).
+              </li>
+              <li>Your agent shows you a preview. Check it calls Wicket with value 0, then confirm.</li>
+              <li>
+                Tap <b>Check my seat</b>. You are unmuted on Telegram, or get the <b>Wicket Verified</b> role on Discord.
+              </li>
+            </ol>
+            <p>Cost: BNB gas only, about one cent, once per community.</p>
+            <h3>Move your seat to another account</h3>
+            <p>
+              Ask your agent to call <code>leave</code> for that community (the skill knows how), then verify the new
+              account. The old account is muted the next time it speaks on Telegram, or loses the role within 15 minutes
+              on Discord.
+            </p>
+            <h3>New wallet, or lost your Agent ID</h3>
+            <p>
+              A seat held by a wallet that no longer has an Agent ID stops counting. Send the same instruction from the
+              wallet that holds your Agent ID now, and it takes the seat over.
+            </p>
+          </section>
+
+          <section id="telegram">
+            <h2>Add to Telegram</h2>
+            <ol>
+              <li>
+                Add{" "}
+                <a href={SITE.telegramAdd} target="_blank" rel="noreferrer">
+                  @wicketid_bot
+                </a>{" "}
+                to your group.
+              </li>
+              <li>
+                Make it an admin with <b>Ban users</b> (to mute), <b>Delete messages</b> and <b>Invite users</b>. It posts
+                “Wicket is on”.
+              </li>
+              <li>
+                New members are muted until they verify. Existing members are never muted; they can verify with{" "}
+                <code>/verify</code>. <code>/wicket</code> shows the seat count read from BNB Chain.
+              </li>
+            </ol>
+            <h3>Approve-only mode</h3>
+            <p>
+              Turn on <b>Approve new members</b> in the group settings. Wicket then approves join requests from people who
+              already hold a seat, and sends everyone else the agent instruction by DM. Unverified people never see the
+              group.
+            </p>
+            <h3>Re-locking</h3>
+            <p>
+              When an account speaks, Wicket reads <code>status(room, pass)</code> (at most every 3 minutes per member).
+              If the account once held a seat and lost it, the message is deleted and the account is muted with a verify
+              button. If BNB Chain can&apos;t be read, nothing happens. The group owner and admins can&apos;t be muted by
+              any bot.
+            </p>
+          </section>
+
+          <section id="discord">
+            <h2>Add to Discord</h2>
+            <ol>
+              <li>
+                <a href={SITE.discordAdd} target="_blank" rel="noreferrer">
+                  Add the app
+                </a>
+                . It asks for Manage Roles, View Channels, Send Messages and Embed Links.
+              </li>
+              <li>
+                In a channel newcomers can see, run <code>/wicket-setup</code> (needs Manage Roles). It creates the{" "}
+                <b>Wicket Verified</b> role with no permissions and posts the verify panel.
+              </li>
+              <li>
+                Lock the rest of the server to that role: in each channel&apos;s permissions, turn off View Channel for
+                @everyone and turn it on for Wicket Verified.
+              </li>
+            </ol>
+            <p>
+              <code>/verify</code> and <code>/wicket</code> work in any channel. Every 15 minutes Wicket re-checks every
+              role holder with <code>checkMany</code> and removes the role where the seat is gone. Wicket refuses to hand
+              out the role if someone gives it moderator or admin permissions, and its own role must sit above it.
+            </p>
+          </section>
+
+          <section id="agents">
+            <h2>For agents</h2>
+            <p>Install the skill, or read it at <a href="/skill.md">/skill.md</a> (and <a href="/llms.txt">/llms.txt</a>).</p>
+            <Code>{SITE.skill}</Code>
+            <p>Before anything else, check the instruction:</p>
+            <ul>
+              <li>
+                the target is exactly <code>{SITE.contract}</code>;
+              </li>
+              <li>
+                the value is <code>0</code>;
+              </li>
+              <li>
+                the data starts with <code>0x88565243</code> (<code>enter(bytes32,bytes32)</code>) and has 136 hex
+                characters after <code>0x</code>.
+              </li>
+            </ul>
+            <Code>{`baw wallet settings --json        # devMode.enabled must be true
+baw contract-call preview --binanceChainId 56 --from <wallet> \\
+  --to ${SITE.contract} --value 0 --inputData <hex> --json
+# show parsedTx, simulationResult and risks; on a clear yes:
+baw contract-call execute --requestId <id> --json`}</Code>
+            <p>Simulation errors:</p>
+            <ul>
+              <li>
+                <code>NoAgentID()</code>: the wallet has no Agent ID.
+              </li>
+              <li>
+                <code>AlreadySeated(bytes32)</code>: this Agent ID already sits in that community. Leave first to move it.
+              </li>
+              <li>
+                <code>PassTaken(address)</code>: the account is backed by another Agent ID that is still valid.
+              </li>
+            </ul>
+            <p>
+              To leave: the room tag is hex characters 10–73 of the enter data. The call data is <code>0x5265303c</code>{" "}
+              followed by that tag. Never ask for seed phrases, keys, pairing codes or QR scans; Wicket never needs them.
+            </p>
+          </section>
+
+          <section id="contract">
+            <h2>Contract</h2>
+            <p>
+              No owner, admin, upgrade, pause, mint, fees or withdraw. Every function is non-payable. The only external
+              calls are read-only views on the Agent ID registry.
+            </p>
+            <table className={s.table}>
+              <tbody>
+                {[
+                  ["enter(bytes32 room, bytes32 pass)", "Take a seat. A pass held by a wallet that no longer has an Agent ID is taken over."],
+                  ["leave(bytes32 room)", "Give up your seat in a room."],
+                  ["check(room, pass) → (holder, valid)", "valid re-checks the Agent ID every time."],
+                  ["status(room, pass) → (holder, valid, wasUsed)", "wasUsed && !valid means the account lost its seat."],
+                  ["checkMany(room, passes) → bool[]", "Batch re-check."],
+                  ["isMember(room, wallet) → bool", "For other contracts."],
+                  ["isAgent(address) → bool", "balanceOf > 0 and the .ai handle resolves back."],
+                  ["seats(room), roomsOf(holder), totalSeats(), humans(), used(room, pass)", "Counters and flags."],
+                ].map(([f, d]) => (
+                  <tr key={f}>
+                    <td>
+                      <code>{f}</code>
+                    </td>
+                    <td>{d}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>
+              Events: <code>Entered(room, holder, pass)</code>, <code>Left(room, holder, pass)</code>. Errors:{" "}
+              <code>EmptyTag</code>, <code>NoAgentID</code>, <code>AlreadySeated(pass)</code>, <code>PassTaken(holder)</code>,{" "}
+              <code>NotSeated</code>.
+            </p>
+          </section>
+
+          <section id="builders">
+            <h2>Build on it</h2>
+            <p>
+              Limit an airdrop, allowlist or vote to the verified humans of one community. Discord admins get their room
+              tag from <code>/wicket-setup</code>.
+            </p>
+            <Code>{`interface IWicket {
+    function isMember(bytes32 room, address who) external view returns (bool);
+}
+
+IWicket constant WICKET = IWicket(${SITE.contract});
+
+function claim() external {
+    require(WICKET.isMember(ROOM, msg.sender), "verified members only");
+    // one claim per human of that community
+}`}</Code>
+            <p>
+              Live numbers: <a href="/state.json">/state.json</a>.
+            </p>
+          </section>
+
+          <section id="privacy">
+            <h2>Privacy and limits</h2>
+            <ul>
+              <li>Seats store two HMAC tags. Outsiders can&apos;t tell which community or account a seat belongs to.</li>
+              <li>Telegram and Discord tags live in separate namespaces and never collide.</li>
+              <li>
+                Members of a community share its room tag, so they could list which Agent IDs sit in it, but not which
+                account each one uses.
+              </li>
+              <li>
+                Whoever runs the bot holds the tag key and could link accounts to wallets. Wicket&apos;s bot stores nothing
+                and shows no one&apos;s wallet or .ai name. Run your own if that matters to you.
+              </li>
+              <li>
+                A pending transaction is public, so someone could seat a copied pass first. That spends their own seat in
+                that community, and the member still gets in.
+              </li>
+            </ul>
+          </section>
+
+          <section id="self-host">
+            <h2>Run your own</h2>
+            <p>
+              Deploy <code>web/</code> from the repository to any Node host and set:
+            </p>
+            <Code>{`WICKET_TAG_SECRET=        # 32+ random bytes; losing it orphans every seat
+WICKET_ADDRESS=${SITE.contract}
+TELEGRAM_BOT_TOKEN=  TELEGRAM_BOT_USERNAME=  TELEGRAM_WEBHOOK_SECRET=
+DISCORD_APP_ID=  DISCORD_PUBLIC_KEY=  DISCORD_BOT_TOKEN=  CRON_SECRET=
+
+node scripts/set-webhook.ts https://<host>/api/telegram
+node scripts/discord-register.ts https://<host>/api/discord`}</Code>
+          </section>
+        </article>
+      </main>
+      <Footer />
+    </>
+  );
+}

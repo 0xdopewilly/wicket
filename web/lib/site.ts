@@ -1,0 +1,18 @@
+// Public links and facts the site shows. Everything here is real and checkable.
+
+export const SITE = {
+  url: "https://getwicket.vercel.app",
+  contract: "0xf455725efd0DfcD4FbBf97CD756850e2168E4A10",
+  registry: "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
+  deployBlock: 137021171,
+  telegram: "https://t.me/wicketid_bot",
+  telegramAdd: "https://t.me/wicketid_bot?startgroup=wicket&admin=restrict_members+delete_messages+invite_users",
+  discordAdd:
+    "https://discord.com/oauth2/authorize?client_id=1577701457312878722&scope=bot+applications.commands&permissions=268454912",
+  github: "https://github.com/0xdopewilly/wicket",
+  bscscan: "https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code",
+  sourcify: "https://repo.sourcify.dev/56/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10",
+  skill: "npx skills add 0xdopewilly/wicket",
+} as const;
+
+export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;

@@ -1,0 +1,64 @@
+.foot {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  padding: 64px 0 28px;
+  font-size: 15px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 32px;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.mark {
+  width: 8px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--yellow);
+}
+.small {
+  margin: 0;
+  color: var(--muted);
+  max-width: 34ch;
+}
+.col {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.col a {
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.col a:hover {
+  color: var(--text);
+}
+.legal {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .brand {
+    grid-column: 1 / -1;
+  }
+}

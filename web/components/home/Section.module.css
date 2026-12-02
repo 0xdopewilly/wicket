@@ -1,0 +1,18 @@
+.section {
+  padding: clamp(110px, 14vw, 200px) 0 0;
+}
+.head {
+  display: grid;
+  gap: 22px;
+  margin-bottom: clamp(40px, 6vw, 80px);
+}
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(28px, 5vw, 80px);
+}
+@media (max-width: 860px) {
+  .cols {
+    grid-template-columns: 1fr;
+  }
+}
