@@ -209,4 +209,24 @@ test("bot added without rights asks for Ban users; promoted turns on", async () 
   assert.match(h.calls[0].params.text, /Ban users/);
   await handleUpdate(ev("member", "administrator", true), h.deps);
   assert.match(h.calls[1].params.text, /Wicket is on/);
+  assert.equal(h.calls.length, 2);
 });
+
+test("further admin-rights edits do not repeat the announcement", async () => {
+  const h = harness();
+  const bot = { id: 1, first_name: "bot", is_bot: true };
+  const ev = (old: ChatMemberLike, now: ChatMemberLike): Update => ({
+    update_id: 9,
+    my_chat_member: { chat: { id: CHAT, type: "supergroup" }, from: ALICE, old_chat_member: { ...old, user: bot }, new_chat_member: { ...now, user: bot } },
+  });
+  // admin with Ban users, then another permission toggled: silent
+  await handleUpdate(ev({ status: "administrator", can_restrict_members: true }, { status: "administrator", can_restrict_members: true }), h.deps);
+  // admin without Ban users gets another right: silent
+  await handleUpdate(ev({ status: "administrator", can_restrict_members: false }, { status: "administrator", can_restrict_members: false }), h.deps);
+  assert.equal(h.calls.length, 0);
+  // Ban users removed: ask again
+  await handleUpdate(ev({ status: "administrator", can_restrict_members: true }, { status: "administrator", can_restrict_members: false }), h.deps);
+  assert.match(h.calls[0].params.text, /Ban users/);
+});
+
+type ChatMemberLike = { status: string; can_restrict_members?: boolean };

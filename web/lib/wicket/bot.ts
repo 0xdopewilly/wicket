@@ -69,8 +69,12 @@ async function onBotStatus(ev: ChatMemberUpdated, d: Deps) {
   if (ev.chat.type !== "group" && ev.chat.type !== "supergroup") return;
   const now = ev.new_chat_member;
   if (OUT.has(now.status)) return;
-  const wasIn = IN.has(ev.old_chat_member.status);
+  const before = ev.old_chat_member;
+  const wasIn = IN.has(before.status);
+  const couldGate = before.status === "administrator" && before.can_restrict_members === true;
   const canGate = now.status === "administrator" && now.can_restrict_members === true;
+  // Telegram sends one update per rights change; only speak when the gate actually turns on or off.
+  if (canGate && couldGate) return;
   if (canGate) {
     await d.tg("sendMessage", {
       chat_id: ev.chat.id,
@@ -81,7 +85,7 @@ async function onBotStatus(ev: ChatMemberUpdated, d: Deps) {
         "Their own agent sends one transaction; nobody connects a wallet, scans a QR code or types a pairing code.\n\n" +
         "Existing members can verify too: /verify\nSeat count: /wicket",
     });
-  } else if (!wasIn || now.status === "administrator") {
+  } else if (!wasIn || couldGate) {
     await d.tg("sendMessage", {
       chat_id: ev.chat.id,
       parse_mode: "HTML",
