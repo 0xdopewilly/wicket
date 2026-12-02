@@ -130,7 +130,9 @@ export function ListPage({ id, url }: { id: string; url: string }) {
     return entries.filter((e) => [e.name, e.label, e.holder].some((v) => v?.toLowerCase().includes(q)));
   }, [entries, filter]);
 
-  const filled = Math.min(seats, STRIP - 1);
+  // When the viewer is in, the I in the last slot is their own seat, so it isn't drawn twice.
+  const own = isIn ? 1 : 0;
+  const filled = Math.min(Math.max(0, seats - own), STRIP - 1);
   const iState = isIn ? "in" : waiting ? "agent" : "";
 
   return (
@@ -164,7 +166,7 @@ export function ListPage({ id, url }: { id: string; url: string }) {
             <span className={`islot ${s.nextSlot}`} data-i="list" data-i-state={iState} data-i-lift={isIn ? undefined : "1"} />
             {ring > 0 && <i key={ring} className={s.ring} />}
           </span>
-          {seats >= STRIP && <span className={s.more}>+{(seats - filled).toLocaleString("en-US")}</span>}
+          {seats >= STRIP && <span className={s.more}>+{(seats - filled - own).toLocaleString("en-US")}</span>}
         </div>
 
         {err && !meta && <p className={s.err}>{err}</p>}
