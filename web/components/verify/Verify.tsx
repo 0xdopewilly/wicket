@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ApiError, Platform, Preflight, SeatView } from "@/lib/wicket/seat-types.ts";
+import type { ApiError, Platform, SeatView } from "@/lib/wicket/seat-types.ts";
 import { short } from "@/lib/site.ts";
 import { Odometer } from "@/components/Odometer.tsx";
+import { PromptCard } from "@/components/agent/PromptCard.tsx";
+import { WalletCheck } from "@/components/agent/WalletCheck.tsx";
+import a from "@/components/agent/agent.module.css";
 import s from "./Verify.module.css";
 
 // The live verify page. The member's I hovers over an empty seat while they send one instruction
@@ -40,7 +43,6 @@ const LET_IN: Record<string, string> = {
   role: "Wicket Verified role given",
   already: "Already in",
 };
-const WHO_KEY = "wicket-who";
 
 export function Verify({ token, initial, platform }: { token: string; initial: LinkState; platform?: Platform }) {
   const [view, setView] = useState<SeatView | null>(null);
@@ -146,14 +148,6 @@ export function Verify({ token, initial, platform }: { token: string; initial: L
     if (view) wasSeated.current = seated;
   }, [seated, view, tg]);
 
-  async function copy() {
-    if (!view) return;
-    const ok = await writeClipboard(view.prompt);
-    if (ok) {
-      setCopied(true);
-      tg?.HapticFeedback?.impactOccurred("light");
-    }
-  }
 
   const where = platform === "discord" ? "Discord" : "Telegram";
   const place = view?.place ?? (platform === "discord" ? "this server" : "the group");
@@ -211,8 +205,21 @@ export function Verify({ token, initial, platform }: { token: string; initial: L
         {hiccup && <p className={s.hiccup}>{hiccup}</p>}
       </section>
 
-      {view && !seated && <Instructions view={view} copied={copied} onCopy={copy} />}
-      {view && !seated && <Check token={token} />}
+      {view && !seated && (
+        <PromptCard
+          step="1"
+          title="Send this to your agent"
+          prompt={view.prompt}
+          to={view.to}
+          calldata={view.calldata}
+          copied={copied}
+          onCopied={() => {
+            setCopied(true);
+            tg?.HapticFeedback?.impactOccurred("light");
+          }}
+        />
+      )}
+      {view && !seated && <WalletCheck url={`/api/v/${token}/check`} />}
       {view && seated && <Ledger view={view} />}
 
       {view && seated && view.placeUrl && (
@@ -246,143 +253,11 @@ export function Verify({ token, initial, platform }: { token: string; initial: L
   );
 }
 
-function Instructions({ view, copied, onCopy }: { view: SeatView; copied: boolean; onCopy: () => void }) {
-  return (
-    <section className={s.card}>
-      <p className={s.step}>
-        <b>1</b> Send this to your agent
-      </p>
-      <pre className={s.prompt}>{view.prompt}</pre>
-      <button className={`btn btn-yellow ${s.copy}`} onClick={onCopy} data-done={copied || undefined}>
-        {copied ? "Copied. Paste it to your agent" : "Copy for my agent"}
-      </button>
-      <p className={s.hint}>
-        Paste it into <b>Binance AI Pro</b>, or any agent with the Agentic Wallet skill. Developer Mode must be on. Your agent shows
-        a preview: one call to Wicket, value 0, no approvals. Confirm it.
-      </p>
-      <details className={s.raw}>
-        <summary>Show the raw call</summary>
-        <dl>
-          <Field k="Network" v="BNB Chain · binanceChainId 56" />
-          <Field k="To" v={view.to} copy />
-          <Field k="Value" v="0" />
-          <Field k="inputData" v={view.calldata} copy />
-        </dl>
-      </details>
-    </section>
-  );
-}
-
-function Field({ k, v, copy }: { k: string; v: string; copy?: boolean }) {
-  const [done, setDone] = useState(false);
-  return (
-    <div>
-      <dt>{k}</dt>
-      <dd>
-        <code>{v}</code>
-        {copy && (
-          <button
-            className={s.mini}
-            onClick={async () => {
-              if (await writeClipboard(v)) {
-                setDone(true);
-                setTimeout(() => setDone(false), 1400);
-              }
-            }}
-          >
-            {done ? "Copied" : "Copy"}
-          </button>
-        )}
-      </dd>
-    </div>
-  );
-}
-
-function Check({ token }: { token: string }) {
-  const [who, setWho] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [res, setRes] = useState<Preflight | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(WHO_KEY);
-      if (saved) setWho(saved);
-    } catch {}
-  }, []);
-
-  async function run(e: React.FormEvent) {
-    e.preventDefault();
-    const q = who.trim();
-    if (!q) return;
-    setBusy(true);
-    setErr(null);
-    try {
-      localStorage.setItem(WHO_KEY, q);
-    } catch {}
-    try {
-      const r = await fetch(`/api/v/${token}/check`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ who: q }) });
-      const j = (await r.json()) as Preflight | ApiError;
-      if (!r.ok) setErr((j as ApiError).error);
-      else setRes(j as Preflight);
-    } catch {
-      setErr("Couldn't reach Wicket. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <section className={s.card}>
-      <p className={s.step}>
-        <b>2</b> Optional: check your agent&apos;s wallet first
-      </p>
-      <p className={s.hint}>
-        Type your Agent ID name or wallet address. Wicket runs the same transaction against BNB Chain without sending it and tells
-        you what your agent will see.
-      </p>
-      <form className={s.form} onSubmit={run}>
-        <input
-          value={who}
-          onChange={(e) => setWho(e.target.value)}
-          placeholder="yourname.ai or 0x…"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          aria-label="Agent ID name or wallet address"
-        />
-        <button className="btn btn-line" disabled={busy}>
-          {busy ? "Checking" : "Check"}
-        </button>
-      </form>
-      {err && <p className={s.bad}>{err}</p>}
-      {res && (
-        <ol className={s.checks} key={JSON.stringify(res.checks)}>
-          {res.checks.map((c, n) => (
-            <li key={c.key} data-ok={c.ok || undefined} style={{ ["--n" as string]: n }}>
-              <span className={s.mark}>{c.ok ? "✓" : "✕"}</span>
-              <span>
-                <b>{c.label}</b>
-                <small>{c.detail}</small>
-              </span>
-            </li>
-          ))}
-          <li className={s.verdict} data-ok={res.ready || undefined} style={{ ["--n" as string]: res.checks.length }}>
-            {res.ready
-              ? `Ready. ${res.handle ? `${res.handle}.ai` : "This wallet"} can take the seat${res.costBnb ? ` for about ${res.costBnb} BNB` : ""}.`
-              : "Not ready yet. Fix the first ✕, then check again."}
-          </li>
-        </ol>
-      )}
-    </section>
-  );
-}
-
 function Ledger({ view }: { view: SeatView }) {
-  const a = view.admit;
+  const adm = view.admit;
   return (
-    <section className={`${s.card} ${s.ledger}`}>
-      <p className={s.step}>
+    <section className={`${a.card} ${s.ledger}`}>
+      <p className={a.step}>
         <b>✓</b> Your seat
       </p>
       <dl>
@@ -422,36 +297,13 @@ function Ledger({ view }: { view: SeatView }) {
         </div>
         <div>
           <dt>Let in</dt>
-          <dd className={a?.ok ? s.ok : s.warn}>{a ? (a.ok ? LET_IN[a.how] : "Not yet") : "Working on it"}</dd>
+          <dd className={adm?.ok ? s.ok : s.warn}>{adm ? (adm.ok ? LET_IN[adm.how] : "Not yet") : "Working on it"}</dd>
         </div>
       </dl>
-      <p className={s.hint}>
+      <p className={a.hint}>
         Only you see this. The group only sees that you&apos;re verified; the chain only stores two scrambled tags. To move this seat to
         another account, ask your agent to call <code>leave</code> on the Wicket contract for this room.
       </p>
     </section>
   );
-}
-
-async function writeClipboard(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // Older webviews: copy through a hidden textarea.
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand("copy");
-      ta.remove();
-      return ok;
-    } catch {
-      return false;
-    }
-  }
 }

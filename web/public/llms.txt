@@ -16,6 +16,24 @@ transaction from their Binance Agentic Wallet. The contract only seats wallets t
 - Developer Mode must be on in the Binance App (Agentic Wallet → Settings → Developer Mode).
 - To try it, your owner can join the Wicket Lounge: open https://t.me/wicketid_bot and tap Start.
 
+## Wicket Lists (one entry per human, anywhere)
+
+Anyone can make a list (a giveaway, an allowlist, a sign-up) and share its link: https://getwicket.vercel.app/l/<id>.
+Nothing is stored off-chain: the id holds the title, start block, closing time and number of winners, and every
+entry is a seat on the Wicket contract in the list's room, so each Agent ID can enter once.
+
+- Room: `keccak256("wicket:list:v1:" + id)`. Public, so any contract can gate on `isMember(room, wallet)`.
+- Pass: byte 0 = handle length (0-15), then the optional handle (ASCII), zero padding, 16 random bytes.
+- `POST /api/lists {title, closes?, winners?}` → `{meta, url}`. `closes` is unix seconds; winners need a closing time.
+- `GET /api/lists/<id>/ticket?label=<handle>` → `{room, pass, to, calldata, prompt}` for the entrant's agent.
+  The prompt is fixed wording; the list title is never put into it.
+- `GET /api/lists/<id>?pass=<pass>` → entries (each re-checked against the contract), totals, draw, and `mine`.
+- `POST /api/lists/<id>/check {who, pass?}` → preflight: resolves name.ai, simulates `enter` from that wallet, checks gas.
+- `GET /api/lists/<id>/csv` → every entry as CSV.
+- Draw: seed = keccak256(abi.encodePacked(hash of the first block after closing, room)); winner i =
+  keccak256(abi.encodePacked(seed, uint256(i))) mod remaining, over entries standing at that block in chain
+  order, each winner removed. Reproducible by anyone.
+
 ## Contract
 
 - Wicket v2 (BNB Chain 56): 0xf455725efd0DfcD4FbBf97CD756850e2168E4A10. Verified on BscScan and Sourcify.

@@ -174,204 +174,27 @@
   color: var(--muted);
 }
 
-/* ---- cards --------------------------------------------------------------- */
-.card {
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 22px;
-  display: grid;
-  gap: 14px;
-  animation: fade 0.7s var(--ease) both;
-}
-.step {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-  font-size: 17px;
-}
-.step b {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--yellow);
-  color: #000;
-  font-size: 13px;
-}
-.prompt {
-  margin: 0;
-  padding: 16px;
-  border-radius: 14px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  font-size: 13px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  color: var(--text);
-  max-height: 260px;
-  overflow: auto;
-}
-.copy {
-  justify-content: center;
-  width: 100%;
-}
-.copy[data-done] {
-  background: var(--bg-3);
-  color: var(--yellow);
-  box-shadow: inset 0 0 0 1px var(--yellow);
-}
-.hint {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.55;
-}
-.hint b {
-  color: var(--text);
-  font-weight: 600;
-}
-.hint code {
-  color: var(--text);
-  font-size: 0.92em;
-}
-.raw summary {
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--muted);
-}
-.raw summary:hover {
-  color: var(--text);
-}
-.raw dl,
+/* ---- seat ledger --------------------------------------------------------- */
 .ledger dl {
   margin: 12px 0 0;
   display: grid;
-  gap: 0;
 }
-.raw dl > div,
 .ledger dl > div {
   display: grid;
-  grid-template-columns: 110px 1fr;
+  grid-template-columns: 130px 1fr;
   gap: 12px;
   padding: 10px 0;
   border-top: 1px solid var(--line);
   font-size: 14px;
 }
-.raw dt,
 .ledger dt {
   color: var(--muted);
 }
-.raw dd,
 .ledger dd {
   margin: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
   min-width: 0;
 }
-.raw code {
-  word-break: break-all;
-  font-size: 12.5px;
-}
-.mini {
-  flex: none;
-  font: 500 11px var(--mono);
-  letter-spacing: 0.04em;
-  padding: 3px 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--text);
-}
-.mini:hover {
-  border-color: var(--yellow);
-  color: var(--yellow);
-}
 
-/* ---- preflight ----------------------------------------------------------- */
-.form {
-  display: flex;
-  gap: 8px;
-}
-.form input {
-  flex: 1;
-  min-width: 0;
-  height: 52px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--text);
-  font: 15px var(--mono);
-}
-.form input:focus {
-  outline: none;
-  border-color: var(--yellow);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--yellow) 16%, transparent);
-}
-.form button:disabled {
-  opacity: 0.6;
-}
-.bad {
-  margin: 0;
-  color: var(--red);
-  font-size: 14px;
-}
-.checks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-}
-.checks li {
-  display: grid;
-  grid-template-columns: 26px 1fr;
-  gap: 10px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-  animation: fade 0.5s var(--ease) both;
-  animation-delay: calc(var(--n) * 0.1s);
-}
-.checks li b {
-  display: block;
-  font-weight: 600;
-  font-size: 15px;
-}
-.checks li small {
-  display: block;
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-.mark {
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  font-size: 12px;
-  background: color-mix(in srgb, var(--red) 18%, transparent);
-  color: var(--red);
-}
-.checks li[data-ok] .mark {
-  background: color-mix(in srgb, var(--green) 18%, transparent);
-  color: var(--green);
-}
-.verdict {
-  grid-template-columns: 1fr !important;
-  font-weight: 600;
-  color: var(--red);
-}
-.verdict[data-ok] {
-  color: var(--yellow);
-}
-
-/* ---- seat ledger --------------------------------------------------------- */
 .ledger {
   border-color: color-mix(in srgb, var(--yellow) 45%, var(--line));
   box-shadow: 0 30px 90px -50px var(--glow);

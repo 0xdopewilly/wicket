@@ -1,0 +1,217 @@
+.card {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(20px, 3vw, 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  min-width: 0;
+  box-shadow: 0 50px 140px -70px var(--glow);
+}
+.card[data-made] {
+  border-color: color-mix(in srgb, var(--yellow) 55%, var(--line));
+  animation: pop 0.7s var(--ease) both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+.kick {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kick i {
+  width: 6px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--yellow);
+}
+.field {
+  display: grid;
+  gap: 10px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.field > span,
+.field legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.field em {
+  font-style: normal;
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.field input {
+  height: 56px;
+  padding: 0 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: 600 18px var(--sans);
+  letter-spacing: -0.01em;
+  min-width: 0;
+}
+.field input:focus {
+  outline: none;
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--yellow) 16%, transparent);
+}
+.field:disabled {
+  opacity: 0.45;
+}
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.seg button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+.seg button:hover {
+  border-color: var(--text);
+}
+.seg button[data-on] {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #000;
+  font-weight: 600;
+}
+.when {
+  margin-top: 4px;
+  font: 500 15px var(--mono) !important;
+  color-scheme: dark;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stepper button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font-size: 20px;
+  line-height: 1;
+}
+.stepper button:hover:not(:disabled) {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+.stepper b {
+  min-width: 2ch;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--yellow);
+  font-variant-numeric: tabular-nums;
+}
+.stepper span {
+  color: var(--muted);
+  font-size: 13.5px;
+  flex-basis: 100%;
+}
+.err {
+  margin: 0;
+  color: var(--red);
+  font-size: 14px;
+}
+.go {
+  justify-content: center;
+  width: 100%;
+  height: 58px;
+  font-size: 17px;
+}
+.go:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.note code {
+  color: var(--text);
+}
+.madeTitle {
+  margin: 0;
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.link code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.link button {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: #000;
+  font-weight: 600;
+  font-size: 14px;
+}
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.after {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.again {
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: underline;
+}
+.again:hover {
+  color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card[data-made] {
+    animation: none;
+  }
+}

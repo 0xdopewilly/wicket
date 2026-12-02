@@ -7,9 +7,12 @@ BNB Chain. A community that adds Wicket admits an account only once it holds a s
 takes the seat with one transaction from their Binance Agentic Wallet, and the contract only seats wallets
 that hold an Agent ID. Agent IDs are one per person and cannot be transferred, so every seat is a different human.
 
+For places a bot can't go (an X giveaway, a WhatsApp community, an allowlist) there are **Wicket Lists**: a link
+that takes one entry per human, with an optional winner draw seeded by a block hash nobody knows in advance.
+
 - Telegram bot: https://t.me/wicketid_bot
 - Discord app: [add to a server](https://discord.com/oauth2/authorize?client_id=1577701457312878722&scope=bot+applications.commands&permissions=268454912)
-- Site: https://getwicket.vercel.app
+- Site: https://getwicket.vercel.app · Lists: https://getwicket.vercel.app/lists
 - Contract: [`0xf455725efd0DfcD4FbBf97CD756850e2168E4A10`](https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code) (BNB Chain, verified on BscScan and Sourcify)
 - Agent ID registry: [`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`](https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F)
 - Agent skill: `npx skills add 0xdopewilly/wicket`
@@ -60,6 +63,29 @@ its access, or one human could verify fifty accounts one after another. Wicket c
 Groups that turn on **Approve new members** never let unverified people in at all: Wicket DMs each requester
 the agent instruction and approves the request once the seat exists. Seat holders are approved instantly.
 
+### Live verify page
+
+The member's instruction comes with a personal, signed link (`/v/<token>`, a Telegram Mini App inside Telegram).
+The page shows the exact prompt to paste into the agent, can dry-run it first (resolve `name.ai`, simulate
+`enter()` from that wallet, check gas), and watches BNB Chain: the moment the seat lands it lets the member in
+(unmuted, join request approved, or Discord role) with no extra tap. It decides from the member's real state in the
+chat, so reloading never repeats anything.
+
+## Wicket Lists
+
+A list is one entry per human, anywhere a link can go. There is no bot and no database: the list's title, closing
+time and number of winners live in its id, and its entries live on BNB Chain in the same contract.
+
+- **Room:** `keccak256("wicket:list:v1:" + id)`. Public on purpose, so any contract can call `isMember(room, wallet)`.
+- **Entry:** a ticket is a pass with an optional handle in its first bytes and 16 random bytes after, so nobody can
+  take someone else's pass first. The entrant's agent calls `enter(room, pass)`; the contract seats one pass per
+  Agent ID per room. Entries show the entrant's Agent ID name, read from the registry.
+- **Draw:** the pool is every entry before the first block after closing time, in (block, log index) order. The seed
+  is `keccak256(blockHash ‖ room)` of that block, and winner `i` is removed from the pool at
+  `keccak256(seed ‖ i) mod pool.length`. Anyone can re-run it from the CSV export and the block hash.
+- **Safety:** the instruction an entrant gives their agent never contains the list's title or any other text from
+  the list's creator, so a list can't smuggle instructions into someone's agent.
+
 ## How Agent ID is used
 
 | Agent ID property | What Wicket does with it |
@@ -68,7 +94,8 @@ the agent instruction and approves the request once the seat exists. Seat holder
 | Non-transferable | A verified seat can't be bought, sold or rented |
 | On-chain on BNB Chain | The contract checks `balanceOf` and the `handleOf` → `ownerOfHandle` round trip on every seat and every check |
 | Belongs to an Agentic Wallet | The member's agent does the verification; nobody connects a wallet to a website |
-| Composable | `isMember(room, wallet)` lets any contract limit an airdrop, allowlist or vote to a community's verified humans |
+| Composable | `isMember(room, wallet)` lets any contract limit an airdrop, allowlist or vote to a community's verified humans, or to a Wicket List |
+| Names | Wicket resolves `name.ai` to a wallet for the preflight and shows each list entry's Agent ID name |
 
 Every community that adds Wicket gives its members a reason to claim an Agent ID.
 
@@ -137,8 +164,10 @@ v1 (`0x41500a1d0eE72f7b1BA28f05251b0B39c6F4ED02`) is superseded; see [deployment
 ```
 contracts/          Foundry: Wicket.sol; unit, fuzz, invariant and BNB Chain fork tests
 web/                Next.js on Vercel: Telegram webhook (app/api/telegram), Discord interactions
-                    (app/api/discord), Discord sweep (app/api/discord/sweep), live state (app/state.json)
-web/lib/wicket/     Bot logic for both platforms, HMAC tags, chain reads, API clients, and their tests
+                    (app/api/discord), Discord sweep (app/api/discord/sweep), live state (app/state.json),
+                    gate log (app/log.json), verify page (app/v, app/api/v), Lists (app/lists, app/l, app/api/lists)
+web/lib/wicket/     Bot logic for both platforms, HMAC tags, signed links, preflight, Lists (ids, tickets,
+                    draws), chain reads, log scanning, API clients, and their tests
 skills/wicket/      Agent skill (SKILL.md) for agents using the Binance Agentic Wallet
 .github/workflows/  The 15-minute Discord sweep
 deployments/        Deployed addresses
@@ -146,7 +175,7 @@ deployments/        Deployed addresses
 
 ```bash
 cd contracts && forge test            # 20 tests: unit, fuzz, invariant, BNB Chain fork
-cd web && pnpm install && pnpm test   # 47 tests: Telegram bot, Discord app, sweep, signatures, tags
+cd web && pnpm install && pnpm test   # 80 tests: bots, sweep, signatures, tags, verify links, preflight, Lists, draws
 ```
 
 Running your own: set `WICKET_TAG_SECRET` and `WICKET_ADDRESS`, plus `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`,

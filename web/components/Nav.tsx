@@ -63,6 +63,9 @@ export function Nav() {
         </Link>
         <div className={s.links}>
           <Link href="/#how">How it works</Link>
+          <Link href="/lists" data-keep="">
+            Lists
+          </Link>
           <Link href="/#builders">Builders</Link>
           <Link href="/docs" data-keep="">
             Docs
@@ -85,6 +88,9 @@ export function Nav() {
             <a href={SITE.discordAdd} target="_blank" rel="noreferrer">
               <b>Discord</b> <span>Add to a server</span>
             </a>
+            <Link href="/lists">
+              <b>A list</b> <span>For X, WhatsApp, anywhere</span>
+            </Link>
           </div>
         </div>
       </nav>

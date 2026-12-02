@@ -14,6 +14,7 @@ const TOC = [
   ["members", "Verify as a member"],
   ["telegram", "Add to Telegram"],
   ["discord", "Add to Discord"],
+  ["lists", "Wicket Lists"],
   ["agents", "For agents"],
   ["contract", "Contract"],
   ["builders", "Build on it"],
@@ -174,6 +175,41 @@ export default function Docs() {
               role holder with <code>checkMany</code> and removes the role where the seat is gone. Wicket refuses to hand
               out the role if someone gives it moderator or admin permissions, and its own role must sit above it.
             </p>
+          </section>
+
+          <section id="lists">
+            <h2>Wicket Lists</h2>
+            <p>
+              A list is one entry per human, anywhere a link can go: an X giveaway, a WhatsApp community, an allowlist. There is no
+              bot and no database. <a href="/lists">Make one</a> with a title, an optional closing time and a number of winners; the
+              link is the list.
+            </p>
+            <ol>
+              <li>
+                <b>Room.</b> The list&apos;s room is <code>keccak256(&quot;wicket:list:v1:&quot; + id)</code>, where the id is the last
+                part of the link. It&apos;s public on purpose, so any contract can check <code>isMember(room, wallet)</code>.
+              </li>
+              <li>
+                <b>Entry.</b> An entrant gets a ticket: a pass with an optional handle in its first bytes and 16 random bytes after
+                it, so nobody can take someone else&apos;s pass ahead of them. Their agent calls <code>enter(room, pass)</code>. The
+                contract seats one pass per Agent ID per room, so a second account gets nothing.
+              </li>
+              <li>
+                <b>Draw.</b> When a list with winners closes, the pool is every entry before the first block after closing time, in
+                (block, log index) order. The seed is <code>keccak256(blockHash ‖ room)</code> of that block, and winner{" "}
+                <code>i</code> is removed from the pool at <code>keccak256(seed ‖ i) mod pool.length</code>. Anyone can re-run it from
+                the CSV and the block hash.
+              </li>
+            </ol>
+            <p>
+              Handles are typed by entrants and prove nothing; the Agent ID name next to each entry is read from the registry and
+              does. Lists are made by anyone, and Wicket doesn&apos;t vet titles. The agent instruction never includes the list&apos;s
+              title, so a list can&apos;t smuggle text into an entrant&apos;s agent.
+            </p>
+            <Code>{`GET  /api/lists/<id>                 entries, count, draw
+GET  /api/lists/<id>/ticket?label=x  a fresh pass + the call for your agent
+GET  /api/lists/<id>?pass=0x…        is this pass seated yet
+GET  /api/lists/<id>/csv             every entry, for your own checks`}</Code>
           </section>
 
           <section id="agents">

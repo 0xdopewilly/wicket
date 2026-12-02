@@ -1,5 +1,6 @@
 .crowd {
   position: relative;
+  overflow-x: clip;
 }
 .stage {
   min-height: 100svh;

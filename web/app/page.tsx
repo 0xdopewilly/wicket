@@ -12,6 +12,7 @@ import { Finale } from "@/components/home/Finale.tsx";
 import { Ribbon } from "@/components/home/Ribbon.tsx";
 import { Figures } from "@/components/home/Figures.tsx";
 import { GateLog } from "@/components/home/GateLog.tsx";
+import { ListsTeaser } from "@/components/home/ListsTeaser.tsx";
 import { Footer } from "@/components/Footer.tsx";
 import { WICKET_ABI } from "@/lib/wicket/abi.ts";
 import { SITE } from "@/lib/site.ts";
@@ -50,6 +51,7 @@ export default async function Home() {
       <Figures />
       <Relock />
       <Depth />
+      <ListsTeaser />
       <Builders />
       <GateLog />
       <Privacy />

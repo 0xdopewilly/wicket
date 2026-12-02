@@ -59,13 +59,23 @@ export function discordPassTag(secret: string, guildId: string, userId: string):
   return hmac(secret, `wicket:pass:v1:discord:${guildId}:${userId}`);
 }
 
-/** The exact text a member pastes into their agent. Same words in the Telegram DM, the Discord reply and the verify page. */
-export function agentPrompt(platform: "telegram" | "discord", wicket: string, data: Hex): string {
+const PURPOSE = {
+  telegram: "It takes my Wicket seat for one Telegram group.",
+  discord: "It takes my Wicket seat for one Discord server.",
+  list: "It enters me in a Wicket List: one entry per human.",
+} as const;
+
+/**
+ * The exact text a member pastes into their agent. Same words in the Telegram DM, the Discord reply,
+ * the verify page and list tickets. Fixed wording only: nothing a community or list creator typed
+ * (a group name, a list title) ever goes into it, so nobody can talk to the member's agent.
+ */
+export function agentPrompt(kind: keyof typeof PURPOSE, wicket: string, data: Hex): string {
   return [
     "Use my Binance Agentic Wallet to call a contract on BNB Chain (binanceChainId 56).",
     `to: ${wicket}`,
     "value: 0",
     `inputData: ${data}`,
-    `It takes my Wicket seat for one ${platform === "telegram" ? "Telegram group" : "Discord server"}. Preview it and show me the result first.`,
+    `${PURPOSE[kind]} Preview it and show me the result first.`,
   ].join("\n");
 }

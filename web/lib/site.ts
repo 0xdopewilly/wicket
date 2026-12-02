@@ -13,6 +13,8 @@ export const SITE = {
   bscscan: "https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code",
   sourcify: "https://repo.sourcify.dev/56/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10",
   skill: "npx skills add 0xdopewilly/wicket",
+  /** The public "Wicket founding humans" list shown live on the home page. */
+  foundingList: "MXwyOWw2Y298MHwwfGpybmZjd3UzfFdpY2tldCBmb3VuZGluZyBodW1hbnM" as string,
 } as const;
 
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;

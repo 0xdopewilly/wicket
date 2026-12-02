@@ -162,6 +162,57 @@ export function parseWho(input: string): { wallet: `0x${string}` } | { name: str
 
 export async function preflight(link: Link, input: string, d: SeatDeps): Promise<Preflight> {
   const { room, pass } = tagsFor(link, d.tagSecret);
+  return preflightCore(room, pass, input, d.chain, "seat");
+}
+
+type Line = { label: string; detail: string };
+type Words = {
+  mine: Line;
+  member: Line;
+  takeover: Line;
+  free: Line;
+  passTaken: (holder: string) => Line;
+  alreadySeated: Line;
+  broken: string;
+};
+
+/** What the seat checks say: a community seat (verify links) or a list entry (Wicket Lists). */
+const WORDS: Record<"seat" | "list", Words> = {
+  seat: {
+    mine: { label: "Already seated for this account", detail: "Nothing to send. This page lets you in." },
+    member: {
+      label: "This Agent ID already verified another account here",
+      detail:
+        "One seat per Agent ID in each community. To move it to this account, ask your agent to call leave on the Wicket contract for this room, then send the instruction again.",
+    },
+    takeover: { label: "Free to take", detail: "The wallet that held this account's seat lost its Agent ID, so your transaction takes the seat over." },
+    free: { label: "No seat here yet", detail: "This Agent ID can take one seat in this community." },
+    passTaken: (h) => ({ label: "Another Agent ID holds this account's seat", detail: `Wallet ${h} took it first. If that isn't yours, tell an admin.` }),
+    alreadySeated: { label: "This Agent ID already verified another account here", detail: "One seat per Agent ID in each community." },
+    broken: "This link is broken. Tap Verify again for a new one.",
+  },
+  list: {
+    mine: { label: "Already on this list with this ticket", detail: "Nothing to send." },
+    member: {
+      label: "This Agent ID is already on this list",
+      detail: "One entry per Agent ID on each list. To enter with a new ticket, ask your agent to call leave on the Wicket contract for this list first.",
+    },
+    takeover: { label: "Free to take", detail: "The wallet that held this ticket lost its Agent ID, so your transaction takes the entry over." },
+    free: { label: "Not on this list yet", detail: "This Agent ID can enter once." },
+    passTaken: (h) => ({ label: "Someone else used this ticket", detail: `Wallet ${h} entered with it first. Get a new ticket and send that instead.` }),
+    alreadySeated: { label: "This Agent ID is already on this list", detail: "One entry per Agent ID on each list." },
+    broken: "This ticket is broken. Get a new one.",
+  },
+};
+
+/**
+ * Would enter(room, pass) work if this wallet (or Agent ID name) sent it now? Resolves the name,
+ * checks the Agent ID, the one-seat rule and gas, and simulates the call. Shared by verify links
+ * ("seat") and Wicket Lists ("list"); only the wording differs.
+ */
+export async function preflightCore(room: Hex, pass: Hex, input: string, chain: Chain, kind: "seat" | "list"): Promise<Preflight> {
+  const w = WORDS[kind];
+  const d = { chain };
   const checks: Check[] = [];
   const done = (extra: Partial<Preflight> = {}): Preflight => ({ ...extra, checks, ready: checks.length > 1 && checks.every((c) => c.ok) });
 
@@ -228,23 +279,15 @@ export async function preflight(link: Link, input: string, d: SeatDeps): Promise
   // 3. One seat per Agent ID per community.
   const mine = st.valid && st.holder.toLowerCase() === wallet.toLowerCase();
   if (mine) {
-    checks.push({ key: "seat", ok: true, label: "Already seated for this account", detail: "Nothing to send. This page lets you in." });
+    checks.push({ key: "seat", ok: true, ...w.mine });
     return done({ ...base, balanceBnb });
   }
   if (member) {
-    checks.push({
-      key: "seat",
-      ok: false,
-      label: "This Agent ID already verified another account here",
-      detail:
-        "One seat per Agent ID in each community. To move it to this account, ask your agent to call leave on the Wicket contract for this room, then send the instruction again.",
-    });
+    checks.push({ key: "seat", ok: false, ...w.member });
     return done({ ...base, balanceBnb });
   }
   checks.push(
-    st.holder !== ZERO && !st.valid
-      ? { key: "seat", ok: true, label: "Free to take", detail: "The wallet that held this account's seat lost its Agent ID, so your transaction takes the seat over." }
-      : { key: "seat", ok: true, label: "No seat here yet", detail: "This Agent ID can take one seat in this community." },
+    st.holder !== ZERO && !st.valid ? { key: "seat", ok: true, ...w.takeover } : { key: "seat", ok: true, ...w.free },
   );
 
   // 4. Would the transaction go through right now?
@@ -252,22 +295,17 @@ export async function preflight(link: Link, input: string, d: SeatDeps): Promise
   if (sim.ok) {
     checks.push({ key: "sim", ok: true, label: "The transaction goes through", detail: "Simulated on BNB Chain just now, sent from this wallet." });
   } else if (sim.error === "PassTaken") {
-    checks.push({
-      key: "sim",
-      ok: false,
-      label: "Another Agent ID holds this account's seat",
-      detail: `Wallet ${short(sim.arg ?? ZERO)} took it first. If that isn't yours, tell an admin.`,
-    });
+    checks.push({ key: "sim", ok: false, ...w.passTaken(short(sim.arg ?? ZERO)) });
   } else if (sim.error === "NoAgentID") {
     checks.push({ key: "sim", ok: false, label: "BNB Chain says this wallet has no working Agent ID", detail: "Use the wallet that holds your Agent ID." });
   } else if (sim.error === "AlreadySeated") {
-    checks.push({ key: "sim", ok: false, label: "This Agent ID already verified another account here", detail: "One seat per Agent ID in each community." });
+    checks.push({ key: "sim", ok: false, ...w.alreadySeated });
   } else {
     checks.push({
       key: "sim",
       ok: false,
       label: "The simulation failed",
-      detail: sim.error === "EmptyTag" ? "This link is broken. Tap Verify again for a new one." : `BNB Chain said: ${(sim.arg ?? "no reason").slice(0, 160)}`,
+      detail: sim.error === "EmptyTag" ? w.broken : `BNB Chain said: ${(sim.arg ?? "no reason").slice(0, 160)}`,
     });
   }
 
