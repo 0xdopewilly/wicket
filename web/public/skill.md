@@ -63,7 +63,7 @@ Preview, confirm and execute exactly as above.
 
 - Seats this wallet holds: `roomsOf(address)` on the contract.
 - Total distinct Agent IDs that ever took a seat: `humans()`.
-- Live numbers as JSON: https://wicketid.vercel.app/state.json
+- Live numbers as JSON: https://getwicket.vercel.app/state.json
 
 ## Never
 

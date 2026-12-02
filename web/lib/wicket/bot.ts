@@ -229,7 +229,7 @@ async function startVerify(user: User, chatId: number, msgId: number | undefined
       "<b>1.</b> Send this to your agent: Binance AI Pro, or your own agent with the Agentic Wallet skill. Developer Mode must be on.\n\n" +
       `<code>Use my Binance Agentic Wallet to call a contract on BNB Chain (binanceChainId 56).\nto: ${d.wicket}\nvalue: 0\ninputData: ${data}\nIt takes my Wicket seat for one Telegram group. Preview it and show me the result first.</code>\n\n` +
       "<b>2.</b> When your agent says the transaction is confirmed, tap <b>Check my seat</b>.\n\n" +
-      "Cost: BNB gas only, under one cent. One seat per Agent ID per group. The seat stores two scrambled tags; it does not reveal your Telegram account.",
+      "Cost: BNB gas only, about one cent. One seat per Agent ID per group. The seat stores two scrambled tags; it does not reveal your Telegram account.",
     reply_markup: {
       inline_keyboard: [
         [{ text: "Check my seat", callback_data: cb }],

@@ -17,7 +17,7 @@ export async function GET() {
       agentIdRegistry: "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
       deployBlock: Number(process.env.WICKET_DEPLOY_BLOCK ?? 137013511),
       bot: "https://t.me/wicketid_bot",
-      skill: "https://wicketid.vercel.app/skill.md",
+      skill: "https://getwicket.vercel.app/skill.md",
       humans: stats ? Number(stats.humans) : null,
       seats: stats ? Number(stats.totalSeats) : null,
       updatedAt: new Date().toISOString(),

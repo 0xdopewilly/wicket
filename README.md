@@ -8,7 +8,7 @@ seat with one transaction from their Binance Agentic Wallet, and the contract on
 hold an Agent ID. Agent IDs are one per person and cannot be transferred, so every seat is a different human.
 
 - Bot: https://t.me/wicketid_bot
-- Site: https://wicketid.vercel.app
+- Site: https://getwicket.vercel.app
 - Contract: [`0x41500a1d0eE72f7b1BA28f05251b0B39c6F4ED02`](https://bscscan.com/address/0x41500a1d0eE72f7b1BA28f05251b0B39c6F4ED02#code) (BNB Chain, verified on BscScan and Sourcify)
 - Agent ID registry: [`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`](https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F)
 - Agent skill: `npx skills add 0xdopewilly/wicket`

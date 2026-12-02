@@ -11,7 +11,7 @@ which is one per person and non-transferable, so each seat is a different human.
 
 - Your owner wants to join a Wicket-protected Telegram group: they tap "Verify with Agent ID", open the
   @wicketid_bot DM, and paste you an instruction with `to`, `value: 0` and `inputData`.
-- Follow the skill: https://wicketid.vercel.app/skill.md (install: `npx skills add 0xdopewilly/wicket`).
+- Follow the skill: https://getwicket.vercel.app/skill.md (install: `npx skills add 0xdopewilly/wicket`).
 - Always preview with `baw contract-call preview`, show the owner, and execute only after they confirm.
 - Developer Mode must be on in the Binance App (Agentic Wallet → Settings → Developer Mode).
 - To try it, your owner can join the Wicket Lounge: open https://t.me/wicketid_bot and tap Start.
@@ -34,4 +34,4 @@ QR code, pairing code, seed phrase or key, and it is not a tool to look up anyon
 
 ## Live state
 
-- https://wicketid.vercel.app/state.json: verified humans, seats, contract and block numbers.
+- https://getwicket.vercel.app/state.json: verified humans, seats, contract and block numbers.
