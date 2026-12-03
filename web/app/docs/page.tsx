@@ -225,6 +225,14 @@ GET  /api/lists/<id>/csv             every entry, for your own checks`}</Code>
             <h2>For agents</h2>
             <p>Install the skill, or read it at <a href="/skill.md">/skill.md</a> (and <a href="/llms.txt">/llms.txt</a>).</p>
             <Code>{SITE.skill}</Code>
+            <p>
+              Or connect the MCP server (
+              <a href={`${SITE.github}/tree/main/mcp`} target="_blank" rel="noreferrer">
+                mcp/
+              </a>
+              ): seven tools to check an Agent ID, make and read lists, get the call that enters one, read verify links and
+              ask the contract about membership. It never holds keys or sends anything.
+            </p>
             <p>Before anything else, check the instruction:</p>
             <ul>
               <li>

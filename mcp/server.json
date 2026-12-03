@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.0xdopewilly/wicket-mcp",
+  "title": "Wicket",
+  "description": "One account per human via Binance Agent ID on BNB Chain: check IDs, one-per-human lists, entries.",
+  "websiteUrl": "https://getwicket.vercel.app",
+  "repository": {
+    "url": "https://github.com/0xdopewilly/wicket",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "wicket-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "WICKET_SITE", "description": "The Wicket app (default https://getwicket.vercel.app)", "isRequired": false, "isSecret": false, "format": "string" },
+        { "name": "WICKET_RPC", "description": "A BNB Chain RPC (default https://bsc-rpc.publicnode.com)", "isRequired": false, "isSecret": false, "format": "string" }
+      ]
+    }
+  ]
+}

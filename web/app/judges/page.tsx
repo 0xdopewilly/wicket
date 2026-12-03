@@ -176,6 +176,14 @@ const CRITERIA: { w: number; name: B; claim: B; ev: Ev[] }[] = [
         href: "/skill.md",
         label: b("skill.md", "skill.md"),
       },
+      {
+        t: b(
+          "An MCP server with seven tools: check an Agent ID, make and read lists, get the call that enters one, read verify links and on-chain membership. It never holds keys.",
+          "MCP 服务器，提供七个工具：检查 Agent ID、创建和读取名单、获取报名所需的合约调用、读取验证链接和链上成员资格。它从不持有私钥。",
+        ),
+        href: `${SITE.github}/tree/main/mcp`,
+        label: b("mcp/", "mcp/"),
+      },
     ],
   },
   {

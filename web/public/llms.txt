@@ -12,6 +12,8 @@ transaction from their Binance Agentic Wallet. The contract only seats wallets t
 - Your owner wants into a Wicket-protected community: they tap "Verify with Agent ID" (Telegram DM from
   @wicketid_bot, or a private Discord reply) and paste you an instruction with `to`, `value: 0` and `inputData`.
 - Follow the skill: https://getwicket.vercel.app/skill.md (install: `npx skills add 0xdopewilly/wicket`).
+- Or use the MCP server in the repo's mcp/ folder (https://github.com/0xdopewilly/wicket/tree/main/mcp): wicket_check,
+  wicket_make_list, wicket_list, wicket_ticket, wicket_seat, wicket_member, wicket_stats. It never holds keys.
 - Always preview with `baw contract-call preview`, show the owner, and execute only after they confirm.
 - Developer Mode must be on in the Binance App (Agentic Wallet → Settings → Developer Mode).
 - To try it, your owner can join the Wicket Lounge: open https://t.me/wicketid_bot and tap Start.
