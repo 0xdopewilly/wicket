@@ -25,6 +25,7 @@ export function Footer() {
           <a href={SITE.sourcify} target="_blank" rel="noreferrer">Sourcify</a>
           <a href={SITE.github} target="_blank" rel="noreferrer">GitHub · MIT</a>
           <a href="/state.json">state.json</a>
+          <Link href="/judges">For judges</Link>
         </nav>
       </div>
       <div className={`wrap ${s.legal}`}>
