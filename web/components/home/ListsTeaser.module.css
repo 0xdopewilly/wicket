@@ -69,7 +69,7 @@
   color: var(--yellow);
   filter: drop-shadow(0 0 26px var(--glow));
 }
-.liveCount span {
+.liveCount > span {
   color: var(--muted);
   font-size: 15px;
   padding-bottom: 6px;

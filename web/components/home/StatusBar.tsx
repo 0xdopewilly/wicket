@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SITE, short } from "@/lib/site.ts";
+import { useLang } from "@/lib/i18n.tsx";
 import { Odometer } from "../Odometer.tsx";
 import s from "./StatusBar.module.css";
 
@@ -35,6 +36,7 @@ async function blockNumber(): Promise<number | null> {
 export function StatusBar({ initial }: { initial: Live }) {
   const [block, setBlock] = useState(initial?.block ?? 0);
   const [humans, setHumans] = useState(initial?.humans ?? null);
+  const { t, zh } = useLang();
 
   useEffect(() => {
     let alive = true;
@@ -65,13 +67,21 @@ export function StatusBar({ initial }: { initial: Live }) {
           <i className={s.dot} /> BNB Chain
         </span>
         <span className={s.item}>
-          Block <Odometer value={block} />
+          {t("Block", "区块")} <Odometer value={block} />
         </span>
         <span className={s.item}>
-          <Odometer value={humans ?? 0} /> {humans === 1 ? "human" : "humans"} seated
+          {zh ? (
+            <>
+              已入座 <Odometer value={humans ?? 0} /> 人
+            </>
+          ) : (
+            <>
+              <Odometer value={humans ?? 0} /> {humans === 1 ? "human" : "humans"} seated
+            </>
+          )}
         </span>
         <a className={`${s.item} ${s.link}`} href={SITE.bscscan} target="_blank" rel="noreferrer">
-          Contract {short(SITE.contract)} · verified ↗
+          {t("Contract", "合约")} {short(SITE.contract)} · {t("verified", "已验证")} ↗
         </a>
       </div>
     </div>

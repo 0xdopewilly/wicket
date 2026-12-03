@@ -2,12 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { SITE } from "@/lib/site.ts";
+import { useLang } from "@/lib/i18n.tsx";
 import s from "./Finale.module.css";
 
 // The I comes home: it drops into the gap in the wordmark, the page floods yellow from that spot
 // (Swift's glyph-to-flood), and the name is complete.
 export function Finale() {
   const root = useRef<HTMLElement>(null);
+  const { t } = useLang();
 
   useEffect(() => {
     let kill: (() => void) | undefined;
@@ -71,17 +73,22 @@ export function Finale() {
             <span>CKET</span>
           </p>
           <div className={s.after}>
-            <h2>Every seat, one human.</h2>
-            <p>Add Wicket to your community. Free for groups and servers; members pay about one cent of gas, once.</p>
+            <h2>{t("Every seat, one human.", "每个席位，都是一个真人。")}</h2>
+            <p>
+              {t(
+                "Add Wicket to your community. Free for groups and servers; members pay about one cent of gas, once.",
+                "把 Wicket 加进你的社区。群组和服务器免费使用；成员只需付一次 Gas 费，约一美分。",
+              )}
+            </p>
             <div className={s.ctas}>
               <a className="btn btn-ink" href={SITE.telegramAdd} target="_blank" rel="noreferrer">
-                Add to Telegram <span className="arr">↗</span>
+                {t("Add to Telegram", "添加到 Telegram")} <span className="arr">↗</span>
               </a>
               <a className="btn btn-ink" href={SITE.discordAdd} target="_blank" rel="noreferrer">
-                Add to Discord <span className="arr">↗</span>
+                {t("Add to Discord", "添加到 Discord")} <span className="arr">↗</span>
               </a>
               <a className={s.docs} href="/docs">
-                Read the docs →
+                {t("Read the docs", "阅读文档")} →
               </a>
             </div>
           </div>

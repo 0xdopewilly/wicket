@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { ListView } from "@/lib/wicket/list-types.ts";
 import { SITE, short } from "@/lib/site.ts";
+import { useLang } from "@/lib/i18n.tsx";
 import { Odometer } from "../Odometer.tsx";
 import h from "./Section.module.css";
 import s from "./ListsTeaser.module.css";
@@ -13,6 +14,7 @@ import s from "./ListsTeaser.module.css";
 
 export function ListsTeaser() {
   const [v, setV] = useState<ListView | null>(null);
+  const { t, zh } = useLang();
 
   useEffect(() => {
     if (!SITE.foundingList) return;
@@ -40,19 +42,33 @@ export function ListsTeaser() {
         <div className={s.copy}>
           <h2 className="kicker" data-up>
             <span className="islot" data-i="lists-home" />
-            <span>No bot? Use a list.</span>
+            <span>{t<React.ReactNode>(
+                "No bot? Use a list.",
+                <>
+                  没有机器人？
+                  <br />
+                  用名单。
+                </>,
+              )}</span>
           </h2>
           <p className="lede" data-up>
-            Giveaways on X, WhatsApp communities, allowlists. Make a <b>Wicket List</b>, share the link anywhere, and each person&apos;s agent
-            enters once with their Agent ID. Close it and Wicket draws winners from a block hash nobody could know in advance.
+            {t(
+              <>
+                Giveaways on X, WhatsApp communities, allowlists. Make a <b>Wicket List</b>, share the link anywhere, and each person&apos;s
+                agent enters once with their Agent ID. Close it and Wicket draws winners from a block hash nobody could know in advance.
+              </>,
+              <>
+                X 上的抽奖、WhatsApp 社群、白名单都适用。创建一份 <b>Wicket 名单</b>，把链接发到任何地方，每个人的 Agent 凭 Agent ID 只能报名一次。截止后，Wicket 用一个谁也无法提前知道的区块哈希抽出中奖者。
+              </>,
+            )}
           </p>
           <div className={s.ctas} data-up>
             <Link className="btn btn-yellow" href="/lists">
-              Make a list <span className="arr">→</span>
+              {t("Make a list", "创建名单")} <span className="arr">→</span>
             </Link>
             {SITE.foundingList && (
               <Link className="btn btn-line" href={`/l/${SITE.foundingList}`}>
-                Join the founding list <span className="arr">→</span>
+                {t("Join the founding list", "加入创始名单")} <span className="arr">→</span>
               </Link>
             )}
           </div>
@@ -61,14 +77,14 @@ export function ListsTeaser() {
         {SITE.foundingList && (
           <Link href={`/l/${SITE.foundingList}`} className={s.live} data-up>
             <span className={s.liveTop}>
-              <i /> Live list
+              <i /> {t("Live list", "实时名单")}
             </span>
             <span className={s.liveTitle}>{v?.meta.title ?? "Wicket founding humans"}</span>
             <span className={s.liveCount}>
               <b>
                 <Odometer value={seats} />
               </b>
-              <span>{seats === 1 ? "human" : "humans"}, one Agent ID each</span>
+              <span>{zh ? "位真人，每人一个 Agent ID" : `${seats === 1 ? "human" : "humans"}, one Agent ID each`}</span>
             </span>
             <span className={s.strip} aria-hidden>
               {Array.from({ length: Math.min(seats, 14) }, (_, n) => (
@@ -80,7 +96,7 @@ export function ListsTeaser() {
               {names.map((e) => (
                 <span key={e.pass}>{e.name ? `${e.name}.ai` : short(e.holder)}</span>
               ))}
-              {names.length === 0 && <span className={s.wait}>Be the first</span>}
+              {names.length === 0 && <span className={s.wait}>{t("Be the first", "来做第一个")}</span>}
             </span>
           </Link>
         )}

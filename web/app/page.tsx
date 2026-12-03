@@ -45,6 +45,11 @@ export default async function Home() {
         label="One human, one seat, proven by Binance Agent ID on BNB Chain. Works in Telegram, Discord and any contract."
         front={["One human", "One seat", "Binance Agent ID", "BNB Chain", "No wallet connect"]}
         back={["Telegram", "Discord", "Any contract", "isMember(room, wallet)"]}
+        zh={{
+          label: "一人一席，由 BNB Chain 上的 Binance Agent ID 证明。适用于 Telegram、Discord 和任何合约。",
+          front: ["一个真人", "一个席位", "Binance Agent ID", "BNB Chain", "无需连接钱包"],
+          back: ["Telegram", "Discord", "任何合约", "isMember(room, wallet)"],
+        }}
       />
       <Crowd />
       <Rail />
@@ -59,6 +64,11 @@ export default async function Home() {
         label="Verify once for about one cent. Alt accounts, sock puppets, raid bots and airdrop farms are out."
         front={["Verify once", "About one cent", "Seat moves, access goes", "Checked on chain"]}
         back={["Alt accounts", "Sock puppets", "Raid bots", "Airdrop farms", "Ban evaders"]}
+        zh={{
+          label: "验证一次，约一美分。小号、马甲、刷屏机器人和撸毛工作室，统统拦在门外。",
+          front: ["验证一次", "约一美分", "席位一走，权限即收", "链上核验"],
+          back: ["小号", "马甲号", "刷屏机器人", "撸毛工作室", "封禁后换号"],
+        }}
         strike
       />
       <GetAgentId />

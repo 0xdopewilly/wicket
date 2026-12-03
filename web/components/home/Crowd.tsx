@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useLang } from "@/lib/i18n.tsx";
 import s from "./Crowd.module.css";
 
 // Olivia-style convergence: a crowd of accounts collapses into the one seat where the I sits.
@@ -31,6 +32,7 @@ const SPOTS: [string, string, string][] = [];
 
 export function Crowd() {
   const root = useRef<HTMLElement>(null);
+  const { t } = useLang();
 
   useEffect(() => {
     let kill: (() => void) | undefined;
@@ -85,15 +87,22 @@ export function Crowd() {
           <div className={s.text}>
             <h2 className={s.title}>
               <span className="rv">
-                <span>Captchas stop scripts.</span>
+                <span>{t("Captchas stop scripts.", "验证码只拦脚本，")}</span>
               </span>
               <span className="rv">
-                <span className={s.dim}>Not people with fifty accounts.</span>
+                <span className={s.dim}>{t("Not people with fifty accounts.", "拦不住五十个小号。")}</span>
               </span>
             </h2>
             <p className={`lede ${s.before}`}>
-              Airdrop farms, vote stuffing, raids and sock puppets all need many accounts. A Binance Agent ID is one
-              per person and can&apos;t be sold or moved, so Wicket gives each one exactly <b>one seat per community</b>.
+              {t(
+                <>
+                  Airdrop farms, vote stuffing, raids and sock puppets all need many accounts. A Binance Agent ID is one
+                  per person and can&apos;t be sold or moved, so Wicket gives each one exactly <b>one seat per community</b>.
+                </>,
+                <>
+                  撸毛工作室、刷票、刷屏和马甲号，靠的都是一堆账号。Binance Agent ID 每人只有一个，不能买卖、不能转让，所以 Wicket 让每个 Agent ID 在<b>每个社区只占一个席位</b>。
+                </>,
+              )}
             </p>
           </div>
           <div className={s.field} aria-hidden>
@@ -105,7 +114,14 @@ export function Crowd() {
             <div className={s.center}>
               <span className={`islot ${s.seat}`} data-i="crowd" />
               <p className={s.after}>
-                <b>30 accounts.</b> One human. One seat.
+                {t(
+                  <>
+                    <b>30 accounts.</b> One human. One seat.
+                  </>,
+                  <>
+                    <b>30 个账号。</b>一个真人，一个席位。
+                  </>,
+                )}
               </p>
             </div>
           </div>

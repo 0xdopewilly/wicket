@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { keccak256, toHex } from "viem";
 import { packPass } from "@/lib/wicket/lists.ts";
 import { listFail, listsEnv, tooSoon } from "@/lib/wicket/lists-env.ts";
-import { preflightCore } from "@/lib/wicket/seat.ts";
+import { asLang, preflightCore } from "@/lib/wicket/seat.ts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,14 +14,14 @@ export const dynamic = "force-dynamic";
 const last = new Map<string, number>();
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => null)) as { who?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { who?: unknown; lang?: unknown } | null;
   const who = typeof body?.who === "string" ? body.who.trim() : "";
   if (!who || who.length > 100) return listFail(400, "Type an Agent ID name or a wallet address.", "bad-input");
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
   if (tooSoon(last, ip, 1_000)) return listFail(429, "One check at a time. Try again in a second.", "slow-down");
   try {
     const room = keccak256(toHex(`wicket:setup-check:${toHex(randomBytes(16))}`));
-    const out = await preflightCore(room, packPass(undefined), who, listsEnv().chain, "setup");
+    const out = await preflightCore(room, packPass(undefined), who, listsEnv().chain, "setup", asLang(body?.lang));
     return Response.json(out, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     console.error("setup check", e instanceof Error ? e.message : e);

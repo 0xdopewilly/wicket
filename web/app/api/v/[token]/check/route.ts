@@ -1,5 +1,5 @@
 import { readLink } from "@/lib/wicket/link.ts";
-import { preflight } from "@/lib/wicket/seat.ts";
+import { asLang, preflight } from "@/lib/wicket/seat.ts";
 import { seatDeps, tagSecret } from "@/lib/wicket/seat-env.ts";
 import type { ApiError } from "@/lib/wicket/seat-types.ts";
 
@@ -22,7 +22,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
       ? fail(410, "This link has expired. Tap Verify again in your group for a fresh one.", "expired")
       : fail(400, "This verify link isn't valid. Tap Verify again in your group.", "bad-link");
   }
-  const body = (await req.json().catch(() => null)) as { who?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { who?: unknown; lang?: unknown } | null;
   const who = typeof body?.who === "string" ? body.who.trim() : "";
   if (!who || who.length > 100) return fail(400, "Type an Agent ID name or a wallet address.", "bad-input");
 
@@ -38,7 +38,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
     return fail(503, `Wicket's ${r.link.p === "t" ? "Telegram bot" : "Discord app"} isn't connected on this server.`, "unavailable");
   }
   try {
-    return Response.json(await preflight(r.link, who, deps), { headers: { "cache-control": "no-store" } });
+    return Response.json(await preflight(r.link, who, deps, asLang(body?.lang)), { headers: { "cache-control": "no-store" } });
   } catch (e) {
     console.error("preflight", e instanceof Error ? e.message : e);
     return fail(503, "BNB Chain didn't answer just now. Try again.", "unavailable");

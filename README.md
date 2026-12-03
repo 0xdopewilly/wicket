@@ -12,7 +12,7 @@ that takes one entry per human, with an optional winner draw seeded by a block h
 
 - Telegram bot: https://t.me/wicketid_bot
 - Discord app: [add to a server](https://discord.com/oauth2/authorize?client_id=1577701457312878722&scope=bot+applications.commands&permissions=268454912)
-- Site: https://getwicket.vercel.app · Lists: https://getwicket.vercel.app/lists · Get started: https://getwicket.vercel.app/start · For judges: https://getwicket.vercel.app/judges
+- Site (English / 简体中文, add `?lang=zh` to any link): https://getwicket.vercel.app · Lists: https://getwicket.vercel.app/lists · Get started: https://getwicket.vercel.app/start · For judges: https://getwicket.vercel.app/judges
 - Contract: [`0xf455725efd0DfcD4FbBf97CD756850e2168E4A10`](https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code) (BNB Chain, verified on BscScan and Sourcify)
 - Agent ID registry: [`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`](https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F)
 - Agent skill: `npx skills add 0xdopewilly/wicket`

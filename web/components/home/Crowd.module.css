@@ -14,6 +14,10 @@
   gap: clamp(32px, 5vw, 80px);
   align-items: center;
 }
+/* Han lines are set short ("验证码只拦脚本，"); a size that keeps each on one line */
+:global(html:lang(zh)) .title {
+  font-size: clamp(32px, 3.7vw, 56px);
+}
 .title {
   margin: 0 0 28px;
   font-size: clamp(38px, 5vw, 76px);

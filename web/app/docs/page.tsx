@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/Footer.tsx";
 import { Copy } from "@/components/Copy.tsx";
 import { SITE } from "@/lib/site.ts";
+import { T } from "@/lib/i18n.tsx";
 import s from "./docs.module.css";
 
 export const metadata: Metadata = {
@@ -50,8 +51,16 @@ export default function Docs() {
         <article className={s.body}>
           <section id="overview">
             <h1>
-              <span className="islot" data-i="docs" /> Wicket docs
+              <span className="islot" data-i="docs" /> <T en="Wicket docs" zh="Wicket 文档" />
             </h1>
+            <T
+              en={null}
+              zh={
+                <p className={s.lead} lang="zh-CN">
+                  技术文档目前只有英文版。想直接上手？<a href="/start">中文设置指南</a>会一步步带你完成。
+                </p>
+              }
+            />
             <p className={s.lead}>
               Wicket keeps a Telegram group or Discord server to one account per human. A member proves it with their
               Binance Agent ID: their own agent sends one transaction that takes a seat on BNB Chain. The contract only

@@ -21,8 +21,9 @@
   --glass: rgba(8, 8, 8, 0.72);
   --grain: 0.06;
 
-  --sans: var(--font-plex), "IBM Plex Sans", system-ui, sans-serif;
-  --mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  --cjk: var(--font-cjk), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC";
+  --sans: var(--font-plex), "IBM Plex Sans", var(--cjk), system-ui, sans-serif;
+  --mono: var(--font-plex-mono), "IBM Plex Mono", var(--cjk), ui-monospace, monospace;
 
   --gutter: clamp(16px, 4vw, 56px);
   --max: 1320px;
@@ -280,4 +281,28 @@ body::after {
   body::after {
     animation: none;
   }
+}
+
+/* ---- 简体中文 ------------------------------------------------------------------ */
+/* the page stays hidden until the provider has switched it to Chinese (lib/lang-init.ts) */
+html[data-lang-pending] body {
+  opacity: 0;
+}
+/* Latin display tracking is too tight for Han glyphs, which fill the whole em box */
+html:lang(zh) :is(h1, h2, h3, h4, .lede, .kicker) {
+  letter-spacing: 0;
+}
+html:lang(zh) :is(h1, h2) {
+  line-height: 1.14;
+}
+/* Han glyphs fill the em box, so the same size reads bigger: kickers drop about 15% */
+html:lang(zh) .kicker {
+  font-size: clamp(32px, 5.2vw, 80px);
+}
+/* no lone character on a heading's or answer's last line */
+html:lang(zh) :is(h1, h2, h3, summary, .lede) {
+  text-wrap: pretty;
+}
+html:lang(zh) :is(h3, h4) {
+  line-height: 1.3;
 }

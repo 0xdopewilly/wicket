@@ -59,6 +59,21 @@
   color: var(--text);
   background: var(--bg-3);
 }
+.lang {
+  height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font: 500 13px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+.lang:hover {
+  background: var(--bg-3);
+  color: var(--text);
+}
 .theme {
   width: 44px;
   height: 44px;
@@ -164,7 +179,16 @@
   .theme {
     width: 38px;
   }
+  .lang {
+    min-width: 0;
+    padding: 0 6px;
+  }
   .addBtn {
     padding: 0 14px;
+  }
+}
+@media (max-width: 400px) {
+  .links a[data-docs] {
+    display: none;
   }
 }

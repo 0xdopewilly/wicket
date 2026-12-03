@@ -308,6 +308,20 @@ test("preflight: Agent ID names in any form resolve; a ready wallet passes every
   for (const c of p.checks) assert.ok(!/—/.test(c.label + c.detail), "no em dashes");
 });
 
+test("preflight: lang zh answers the same checks in Chinese, with the same verdict", async () => {
+  const en = await preflight(tgLink(), "dopewilly.ai", pfWorld({ owner: HOLDER }).deps);
+  const zh = await preflight(tgLink(), "dopewilly.ai", pfWorld({ owner: HOLDER }).deps, "zh");
+  assert.deepEqual(zh.checks.map((c) => [c.key, c.ok]), en.checks.map((c) => [c.key, c.ok]));
+  assert.equal(zh.ready, en.ready);
+  assert.equal(zh.costBnb, en.costBnb);
+  for (const c of zh.checks) {
+    assert.ok(/[\u4e00-\u9fff]/.test(c.label + c.detail), `Chinese text in ${c.key}`);
+    assert.ok(!/—/.test(c.label + c.detail), "no em dashes");
+  }
+  const poor = await preflight(tgLink(), HOLDER, pfWorld({ balance: 1_000_000_000n }).deps, "zh");
+  assert.match(poor.checks.at(-1)!.label, /BNB 不足/);
+});
+
 test("preflight: unknown name and junk input stop at the first check", async () => {
   const p = await preflight(tgLink(), "nobody", pfWorld().deps);
   assert.deepEqual(p.checks.map((c) => [c.key, c.ok]), [["resolve", false]]);

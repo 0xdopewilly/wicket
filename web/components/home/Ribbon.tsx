@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useLang } from "@/lib/i18n.tsx";
 import s from "./Ribbon.module.css";
 
 // Two caution tapes crossing the page. They crawl on their own and race with the reader's
 // scroll: scrolling down pushes them one way, scrolling up throws them back.
 
-type Props = { front: string[]; back: string[]; label: string; strike?: boolean };
+type Words = { front: string[]; back: string[]; label: string };
+type Props = Words & { strike?: boolean; zh?: Words };
 
-export function Ribbon({ front, back, label, strike }: Props) {
+export function Ribbon({ strike, zh, ...en }: Props) {
+  const { t } = useLang();
+  const { front, back, label } = zh ? t<Words>(en, zh) : en;
   const root = useRef<HTMLDivElement>(null);
   const a = useRef<HTMLDivElement>(null);
   const b = useRef<HTMLDivElement>(null);
