@@ -16,7 +16,7 @@ that takes one entry per human, with an optional winner draw seeded by a block h
 - Contract: [`0xf455725efd0DfcD4FbBf97CD756850e2168E4A10`](https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code) (BNB Chain, verified on BscScan and Sourcify)
 - Agent ID registry: [`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`](https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F)
 - Agent skill: `npx skills add 0xdopewilly/wicket`
-- MCP server: [mcp/](mcp) (seven tools: check an Agent ID, make and read lists, get the entry call, verify links, on-chain membership)
+- MCP server: `npx -y wicket-mcp` ([npm](https://www.npmjs.com/package/wicket-mcp), official MCP Registry `io.github.0xdopewilly/wicket-mcp`, source in [mcp/](mcp)); seven tools: check an Agent ID, make and read lists, get the entry call, verify links, on-chain membership
 
 Built for the Binance Wallet × BNB Chain Agent ID Hackathon.
 

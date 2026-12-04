@@ -226,13 +226,19 @@ GET  /api/lists/<id>/csv             every entry, for your own checks`}</Code>
             <p>Install the skill, or read it at <a href="/skill.md">/skill.md</a> (and <a href="/llms.txt">/llms.txt</a>).</p>
             <Code>{SITE.skill}</Code>
             <p>
-              Or connect the MCP server (
+              Or connect the MCP server,{" "}
+              <a href="https://www.npmjs.com/package/wicket-mcp" target="_blank" rel="noreferrer">
+                wicket-mcp
+              </a>{" "}
+              (source in{" "}
               <a href={`${SITE.github}/tree/main/mcp`} target="_blank" rel="noreferrer">
                 mcp/
               </a>
-              ): seven tools to check an Agent ID, make and read lists, get the call that enters one, read verify links and
-              ask the contract about membership. It never holds keys or sends anything.
+              , listed in the official MCP Registry as <code>io.github.0xdopewilly/wicket-mcp</code>). It has seven tools to
+              check an Agent ID, make and read lists, get the call that enters one, read verify links and ask the contract
+              about membership. It never holds keys or sends anything.
             </p>
+            <Code>{`claude mcp add wicket -- npx -y wicket-mcp`}</Code>
             <p>Before anything else, check the instruction:</p>
             <ul>
               <li>
