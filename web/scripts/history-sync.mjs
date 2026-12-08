@@ -128,6 +128,8 @@ async function sync() {
     have.add(key(e));
   }
   if (!fresh.length) {
+    // Nothing new, but the scan joined up with the file: record how far it is now known to be complete.
+    if (from <= h.upTo + 1 && head > h.upTo) { h.upTo = head; save(h); }
     console.log(`no new events in ${from}..${head} (${h.events.length} on file, up to ${h.upTo})`);
     return;
   }
