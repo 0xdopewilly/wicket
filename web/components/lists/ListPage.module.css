@@ -320,6 +320,9 @@
 }
 .csv {
   font: 500 12px var(--mono);
+  color: inherit;
+  background: none;
+  cursor: pointer;
   white-space: nowrap;
   padding: 9px 12px;
   border-radius: 999px;

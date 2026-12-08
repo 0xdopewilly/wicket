@@ -4,6 +4,7 @@ import { esc, TgError } from "./telegram.ts";
 import { linkUrl, makeLink } from "./link.ts";
 import type { Admit } from "./seat-types.ts";
 import { agentPrompt, enterCalldata, packChat, packVerify, passTag, roomTag, unpackChat, unpackVerify } from "./tags.ts";
+import { badgeToken, badgeUrl } from "./badge.ts";
 
 // The Wicket Telegram bot. Stateless: everything it needs to know about a member comes from the
 // chat (Telegram) and the seat (BNB Chain). It never asks for or stores a wallet, key, QR or code.
@@ -212,7 +213,8 @@ async function onGroupCommand(msg: Message, cmd: string, d: Deps) {
       text:
         `<b>${seats}</b> verified human${seats === 1n ? "" : "s"} in this group, each backed by a different Agent ID.\n` +
         `${stats.humans} Agent IDs have taken a Wicket seat so far.\n\n` +
-        `Guest list on BNB Chain: <a href="https://bscscan.com/address/${d.wicket}">${short(d.wicket)}</a>`,
+        `Guest list on BNB Chain: <a href="https://bscscan.com/address/${d.wicket}">${short(d.wicket)}</a>\n` +
+        `Live badge for your site or README: <a href="${badgeUrl(d.siteUrl, "tg", badgeToken(d.tagSecret, "t", chat.id))}">badge</a>`,
     });
   }
 }

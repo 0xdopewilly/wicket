@@ -1,5 +1,7 @@
 # Wicket
 
+[![Wicket: verified humans on BNB Chain](https://getwicket.vercel.app/badge/wicket/humans.svg)](https://getwicket.vercel.app) [![Human Check API keys](https://getwicket.vercel.app/badge/key/human-check.svg)](https://getwicket.vercel.app/keys)
+
 **One account per human in Telegram groups and Discord servers, proven by a Binance Agent ID on BNB Chain.**
 
 Wicket is a Telegram bot ([@wicketid_bot](https://t.me/wicketid_bot)), a Discord app and a smart contract on
@@ -109,6 +111,13 @@ an Agent ID. It uses the same contract, so there is nothing new to deploy and no
   answers "is this wallet a unique human?" and allows 30 calls a minute per human. Get a key at https://getwicket.vercel.app/keys,
   or `GET /api/keys/new?service=<name>` from an agent. The 12-line check in TypeScript is on that page and in
   [web/lib/wicket/keys.ts](web/lib/wicket/keys.ts).
+
+## Live badges
+
+An SVG that shows a live count from BNB Chain, for a website or a README (like the ones at the top of this file):
+`/badge/wicket/humans.svg`, `/badge/list/<list id>.svg`, `/badge/key/<service>.svg`, and for a Telegram group or
+Discord server a signed `/badge/tg/<token>.svg` or `/badge/dc/<token>.svg` that the bot's `/wicket` command hands
+out, so nobody can turn a chat id into a member count.
 
 ## How Agent ID is used
 

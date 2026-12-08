@@ -3,6 +3,7 @@ import { DiscordError, type Rest } from "./discord.ts";
 import { linkUrl, makeLink } from "./link.ts";
 import type { Admit } from "./seat-types.ts";
 import { agentPrompt, discordPassTag, discordRoomTag, enterCalldata } from "./tags.ts";
+import { badgeToken, badgeUrl } from "./badge.ts";
 
 // The Wicket Discord app. HTTP interactions only (no gateway connection), stateless like the
 // Telegram bot: a verified member gets the "Wicket Verified" role, and a scheduled sweep takes the
@@ -121,7 +122,8 @@ async function status(g: string, d: DiscordDeps, edit: (p: unknown) => Promise<v
     content:
       `**${seats}** verified human${seats === 1n ? "" : "s"} in this server, each backed by a different Agent ID.\n` +
       `${stats.humans} Agent IDs have taken a Wicket seat so far.\n` +
-      `Guest list on BNB Chain: <https://bscscan.com/address/${d.wicket}>`,
+      `Guest list on BNB Chain: <https://bscscan.com/address/${d.wicket}>\n` +
+      `Live badge for your site or README: <${badgeUrl(d.siteUrl, "dc", badgeToken(d.tagSecret, "d", g))}>`,
   });
 }
 

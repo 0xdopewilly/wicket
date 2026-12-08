@@ -374,6 +374,7 @@ function Entries({
           placeholder={t("Find a name, handle or wallet", "搜索名字、用户名或钱包")}
           aria-label={t("Filter entries", "筛选报名记录")}
         />
+        <BadgeCopy id={id} />
         <a className={s.csv} href={`/api/lists/${id}/csv`} download>
           CSV ↓
         </a>
@@ -594,4 +595,25 @@ function ago(now: number, t: number, zh = false) {
   if (d < 3600) return zh ? `${Math.floor(d / 60)} 分钟前` : `${Math.floor(d / 60)}m ago`;
   if (d < 86400) return zh ? `${Math.floor(d / 3600)} 小时前` : `${Math.floor(d / 3600)}h ago`;
   return zh ? `${Math.floor(d / 86400)} 天前` : `${Math.floor(d / 86400)}d ago`;
+}
+
+/** Copies a live badge for this list (Markdown) to put on a site or README. */
+function BadgeCopy({ id }: { id: string }) {
+  const { t } = useLang();
+  const [done, setDone] = useState(false);
+  const md = `[![Wicket List](${SITE.url}/badge/list/${id}.svg)](${SITE.url}/l/${id})`;
+  return (
+    <button
+      className={s.csv}
+      title={t("Copy a live badge (Markdown) for your site or README", "复制实时徽章（Markdown），可放在网站或 README 上")}
+      onClick={async () => {
+        if (await writeClipboard(md)) {
+          setDone(true);
+          setTimeout(() => setDone(false), 1400);
+        }
+      }}
+    >
+      {done ? t("Copied", "已复制") : t("Badge", "徽章")}
+    </button>
+  );
 }

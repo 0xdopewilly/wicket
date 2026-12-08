@@ -139,3 +139,27 @@ test("key preflight speaks about keys", async () => {
   assert.equal(free.ready, true);
   assert.equal(free.checks.find((c) => c.key === "seat")?.label, "还没有这个 API 的密钥");
 });
+
+// ---- live badges ------------------------------------------------------------------------------------
+
+import { badgeSvg, badgeToken, badgeUrl, readBadgeToken } from "./badge.ts";
+
+test("badge tokens are signed: only the bot can hand out a group's badge", () => {
+  const t = badgeToken("s3cret", "t", -1001234567890);
+  assert.match(t, /^tm1001234567890\.[A-Za-z0-9_-]{12}$/);
+  assert.deepEqual(readBadgeToken("s3cret", t), { p: "t", id: "-1001234567890" });
+  assert.equal(readBadgeToken("other", t), null, "another secret can't read it");
+  assert.equal(readBadgeToken("s3cret", t.replace("tm100", "tm200")), null, "a changed id breaks the signature");
+  const d = badgeToken("s3cret", "d", "1577701457312878722");
+  assert.deepEqual(readBadgeToken("s3cret", d), { p: "d", id: "1577701457312878722" });
+  assert.equal(readBadgeToken("s3cret", d.replace(/^d/, "t")), null, "a Discord token can't pass as Telegram");
+  assert.equal(badgeUrl("https://x.dev/", "tg", t), `https://x.dev/badge/tg/${t}.svg`);
+});
+
+test("badge svg shows the live count and escapes everything", () => {
+  const s = badgeSvg(1234, "verified humans");
+  assert.ok(s.startsWith("<svg"));
+  assert.ok(s.includes(">1,234 verified humans<"));
+  assert.ok(badgeSvg(null, "x").includes(">offline<"));
+  assert.ok(!badgeSvg(1, "<script>").includes("<script>"));
+});

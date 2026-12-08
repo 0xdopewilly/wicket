@@ -16,6 +16,8 @@ const TOC = [
   ["telegram", "Add to Telegram"],
   ["discord", "Add to Discord"],
   ["lists", "Wicket Lists"],
+  ["keys", "Wicket Keys"],
+  ["badges", "Live badges"],
   ["agents", "For agents"],
   ["contract", "Contract"],
   ["builders", "Build on it"],
@@ -219,6 +221,60 @@ export default function Docs() {
 GET  /api/lists/<id>/ticket?label=x  a fresh pass + the call for your agent
 GET  /api/lists/<id>?pass=0x…        is this pass seated yet
 GET  /api/lists/<id>/csv             every entry, for your own checks`}</Code>
+          </section>
+
+          <section id="keys">
+            <h2>Wicket Keys</h2>
+            <p>
+              One API key per human. Free tiers, trials and faucets get farmed by people who make endless keys, and an agent can
+              make a thousand a minute. A Wicket key only works while its owner&apos;s agent holds a seat for it, and a seat needs
+              an Agent ID. <a href="/keys">Get a key</a> for the live Human Check API, or add Wicket Keys to your own API: there is
+              nothing to sign up for.
+            </p>
+            <ol>
+              <li>
+                <b>Service.</b> Your API picks a name, ideally its domain. Its room is{" "}
+                <code>keccak256(&quot;wicket:keys:v1:&quot; + service)</code>.
+              </li>
+              <li>
+                <b>Key.</b> <code>wk_&lt;service&gt;_&lt;32 random hex&gt;</code>, made on the owner&apos;s device. Its pass is{" "}
+                <code>keccak256(&quot;wicket:key:v1:&quot; + key)</code>: only that fingerprint goes on chain.
+              </li>
+              <li>
+                <b>On and off.</b> The owner&apos;s agent calls <code>enter(room, pass)</code>, one seat per Agent ID per room, so one
+                live key per human. A leaked key is killed with <code>leave(room)</code>.
+              </li>
+              <li>
+                <b>Check.</b> <code>check(room, pass)</code> returns <code>(holder, valid)</code> in one free read. Count your rate
+                limit by <code>holder</code>, so swapping keys never buys a second free tier.
+              </li>
+            </ol>
+            <Code>{`GET  /api/keys/new?service=<name>     a fresh key + the call that turns it on
+POST /api/keys/ticket {service, pass}  the call for a key you made yourself
+POST /api/keys/check {key}             live | pending | revoked | lost, and the holder
+GET  /api/human?who=<name.ai|0x…>      demo API, Authorization: Bearer wk_human-check_…`}</Code>
+          </section>
+
+          <section id="badges">
+            <h2>Live badges</h2>
+            <p>
+              Show how many verified humans you have, anywhere an image goes: a website, a README, a docs page. The number is read
+              from BNB Chain each time the badge loads (cached for a minute).
+            </p>
+            <p>
+              <img src="/badge/wicket/humans.svg" alt="Wicket verified humans" height={24} />
+            </p>
+            <Code>{`/badge/wicket/humans.svg        every Agent ID that has taken a Wicket seat
+/badge/list/<list id>.svg       people on a Wicket List
+/badge/key/<service>.svg        humans who took a key seat for an API
+/badge/tg/<token>.svg           a Telegram group: run /wicket in the group to get it
+/badge/dc/<token>.svg           a Discord server: run /wicket in the server to get it
+
+Markdown:  ![Wicket](${SITE.url}/badge/wicket/humans.svg)`}</Code>
+            <p>
+              Group and server badges use a token the bot signs, so nobody can turn a chat id into a member count unless the bot
+              handed the badge out.
+            </p>
           </section>
 
           <section id="agents">

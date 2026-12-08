@@ -56,6 +56,11 @@ per API. Any API checks a key with one free read; nothing is stored off-chain an
 - Demo API: `GET /api/human?who=<name.ai | 0x wallet>` with `Authorization: Bearer wk_human-check_...` →
   `{wallet, name, agentId, human, wicket: {everSeated, seatsNow}, caller}`. 30 calls a minute per human.
 
+## Live badges
+
+SVG with a live count from BNB Chain: `/badge/wicket/humans.svg`, `/badge/list/<id>.svg`, `/badge/key/<service>.svg`.
+Telegram groups and Discord servers get a signed `/badge/tg/<token>.svg` or `/badge/dc/<token>.svg` from `/wicket`.
+
 ## Contract
 
 - Wicket v2 (BNB Chain 56): 0xf455725efd0DfcD4FbBf97CD756850e2168E4A10. Verified on BscScan and Sourcify.
