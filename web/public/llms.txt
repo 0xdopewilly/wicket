@@ -56,6 +56,15 @@ per API. Any API checks a key with one free read; nothing is stored off-chain an
 - Demo API: `GET /api/human?who=<name.ai | 0x wallet>` with `Authorization: Bearer wk_human-check_...` →
   `{wallet, name, agentId, human, wicket: {everSeated, seatsNow}, caller}`. 30 calls a minute per human.
 
+## Humans-only contracts (WicketGated) and Founding Humans
+
+- WicketGated (contracts/src/WicketGated.sol, MIT): inherit it and use `onlyHuman` (working Agent ID),
+  `onlyMemberOf(room)` (verified member of a Wicket room) and `oncePerHuman(action)`.
+- Wicket Founding Humans 0x49E44797e98433632f823ADA6C5d0b2805F99Ece (BNB Chain, verified): soulbound badge,
+  `mint()` (selector 0x1249c58b, value 0) works once for anyone seated on the founding list
+  (room 0x2e164d707aa7006f3cef0467549662f4aa8e6e701df65e867b3b68fdec996e8e). Preview, then execute after the
+  owner confirms. `POST /api/humans/check {who}` → `{wallet, name, onList, minted}`.
+
 ## Live badges
 
 SVG with a live count from BNB Chain: `/badge/wicket/humans.svg`, `/badge/list/<id>.svg`, `/badge/key/<service>.svg`.

@@ -16,10 +16,13 @@ For APIs and AI agents there are **Wicket Keys**: one API key per human. A key o
 holds a seat for it with their Agent ID, and any API checks a key with one free read on BNB Chain. No sign-up with
 Wicket, no database.
 
+For contracts there is **WicketGated**: `onlyHuman`, `onlyMemberOf(room)` and `oncePerHuman(action)` in one
+inherit. Its live example is **Wicket Founding Humans**, a soulbound badge only the founding list can mint, once each.
+
 - Demo video (1:51): https://youtu.be/gPr0UrvCyMc
 - Telegram bot: https://t.me/wicketid_bot
 - Discord app: [add to a server](https://discord.com/oauth2/authorize?client_id=1577701457312878722&scope=bot+applications.commands&permissions=268454912)
-- Site (English / 简体中文, add `?lang=zh` to any link): https://getwicket.vercel.app · Lists: https://getwicket.vercel.app/lists · Keys: https://getwicket.vercel.app/keys · Get started: https://getwicket.vercel.app/start · For judges: https://getwicket.vercel.app/judges
+- Site (English / 简体中文, add `?lang=zh` to any link): https://getwicket.vercel.app · Lists: https://getwicket.vercel.app/lists · Keys: https://getwicket.vercel.app/keys · Founding Humans: https://getwicket.vercel.app/humans · Get started: https://getwicket.vercel.app/start · For judges: https://getwicket.vercel.app/judges
 - Contract: [`0xf455725efd0DfcD4FbBf97CD756850e2168E4A10`](https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code) (BNB Chain, verified on BscScan and Sourcify)
 - Agent ID registry: [`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`](https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F)
 - Agent skill: `npx skills add 0xdopewilly/wicket`
@@ -179,6 +182,23 @@ counters always agree in both directions.
 
 v1 (`0x41500a1d0eE72f7b1BA28f05251b0B39c6F4ED02`) is superseded; see [deployments/bsc.json](deployments/bsc.json).
 
+### Humans-only for any contract: WicketGated
+
+`contracts/src/WicketGated.sol` (MIT) is a small abstract contract any project on BNB Chain can inherit:
+
+| Modifier | The caller |
+|---|---|
+| `onlyHuman` | holds a working Binance Agent ID, checked live on every call |
+| `onlyMemberOf(room)` | is a verified member of a Wicket room: a Telegram group, Discord server, Wicket List or key room |
+| `oncePerHuman(action)` | hasn't done `action` before; an Agent ID lives in one wallet and can't move, so once per wallet is once per human |
+
+Its reference use is live: **Wicket Founding Humans**
+[`0x49E44797e98433632f823ADA6C5d0b2805F99Ece`](https://bscscan.com/address/0x49E44797e98433632f823ADA6C5d0b2805F99Ece#code)
+(BNB Chain, verified on BscScan and Sourcify), a soulbound ERC-721 (ERC-5192) for the people on the founding list.
+`mint()` is `onlyMemberOf(FOUNDING_LIST_ROOM) oncePerHuman("mint")` and nothing else. The art and metadata are
+built on-chain and read live, so a badge whose holder loses their Agent ID turns red. No owner, no admin, no fees.
+Mint at https://getwicket.vercel.app/humans (selector `mint()` `0x1249c58b`).
+
 ## Add Wicket
 
 **Telegram**
@@ -195,11 +215,13 @@ v1 (`0x41500a1d0eE72f7b1BA28f05251b0B39c6F4ED02`) is superseded; see [deployment
 ## Repository
 
 ```
-contracts/          Foundry: Wicket.sol; unit, fuzz, invariant and BNB Chain fork tests
+contracts/          Foundry: Wicket.sol, WicketGated.sol, FoundingHumans.sol; unit, fuzz, invariant and BNB Chain
+                    fork tests
 web/                Next.js on Vercel: Telegram webhook (app/api/telegram), Discord interactions
                     (app/api/discord), Discord sweep (app/api/discord/sweep), live state (app/state.json),
                     gate log (app/log.json), verify page (app/v, app/api/v), Lists (app/lists, app/l, app/api/lists),
-                    Keys (app/keys, app/api/keys, demo API app/api/human),
+                    Keys (app/keys, app/api/keys, demo API app/api/human), Founding Humans (app/humans),
+                    live badges (app/badge),
                     setup guide + check (app/start, app/api/setup/check), judges page (app/judges)
 web/lib/wicket/     Bot logic for both platforms, HMAC tags, signed links, preflight, Lists (ids, tickets,
                     draws), Keys, chain reads, log scanning, API clients, and their tests
@@ -210,7 +232,7 @@ deployments/        Deployed addresses
 ```
 
 ```bash
-cd contracts && forge test            # 20 tests: unit, fuzz, invariant, BNB Chain fork
+cd contracts && forge test            # 33 tests: unit, fuzz, invariant, BNB Chain fork (Wicket + Founding Humans)
 cd web && pnpm install && pnpm test   # 92 tests: bots, sweep, signatures, tags, verify links, preflight, Lists, draws, Keys
 ```
 

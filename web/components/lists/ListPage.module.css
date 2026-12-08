@@ -564,3 +564,37 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.founding {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0 22px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--yellow);
+  color: var(--on-yellow);
+  font-size: 14.5px;
+  line-height: 1.45;
+  transition: transform 0.4s var(--ease);
+}
+.founding:hover {
+  transform: translateY(-2px);
+}
+.founding b {
+  white-space: nowrap;
+}
+.founding i {
+  font-style: normal;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .founding {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .founding span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

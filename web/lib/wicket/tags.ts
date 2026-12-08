@@ -65,6 +65,7 @@ const PURPOSE = {
   list: "It enters me in a Wicket List: one entry per human.",
   key: "It turns on my Wicket key for one API: one key per human.",
   "key-off": "It turns off my Wicket key for one API, so a leaked copy stops working.",
+  human: "It mints my Wicket Founding Human badge: one per human, soulbound.",
 } as const;
 
 /**

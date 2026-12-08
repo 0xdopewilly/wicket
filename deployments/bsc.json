@@ -15,5 +15,15 @@
       "block": 137013511,
       "note": "Superseded by v2 (adds used-pass memory, status, checkMany, isMember, stale-seat takeover). Holds one test seat."
     }
-  ]
+  ],
+  "foundingHumans": {
+    "address": "0x49E44797e98433632f823ADA6C5d0b2805F99Ece",
+    "deployTx": "0x1983283050a6c10be47c5656ac9fceb460cc390015bc23bafbb1a1353d4b46b5",
+    "block": 138222635,
+    "room": "0x2e164d707aa7006f3cef0467549662f4aa8e6e701df65e867b3b68fdec996e8e",
+    "list": "https://getwicket.vercel.app/l/MXwyOWw2Y298MHwwfGpybmZjd3UzfFdpY2tldCBmb3VuZGluZyBodW1hbnM",
+    "verified": "https://bscscan.com/address/0x49E44797e98433632f823ADA6C5d0b2805F99Ece#code",
+    "sourcify": "https://repo.sourcify.dev/56/0x49E44797e98433632f823ADA6C5d0b2805F99Ece",
+    "note": "Soulbound badge for the founding list, gated by WicketGated.onlyMemberOf(room) + oncePerHuman(\"mint\")."
+  }
 }

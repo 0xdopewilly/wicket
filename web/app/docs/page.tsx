@@ -382,6 +382,12 @@ function claim() external {
     // one claim per human of that community
 }`}</Code>
             <p>
+              Or inherit <a href={`${SITE.github}/blob/main/contracts/src/WicketGated.sol`}>WicketGated</a> and use its modifiers:{" "}
+              <code>onlyHuman</code> (a working Agent ID), <code>onlyMemberOf(room)</code> (a verified member of a room) and{" "}
+              <code>oncePerHuman(action)</code>. <a href="/humans">Wicket Founding Humans</a> is the live example: a soulbound badge
+              whose <code>mint</code> is <code>onlyMemberOf(FOUNDING_LIST) oncePerHuman(&quot;mint&quot;)</code>.
+            </p>
+            <p>
               Live numbers: <a href="/state.json">/state.json</a>.
             </p>
           </section>

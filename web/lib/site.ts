@@ -12,6 +12,8 @@ export const SITE = {
   github: "https://github.com/0xdopewilly/wicket",
   bscscan: "https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code",
   sourcify: "https://repo.sourcify.dev/56/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10",
+  humans: "0x49E44797e98433632f823ADA6C5d0b2805F99Ece",
+  humansScan: "https://bscscan.com/address/0x49E44797e98433632f823ADA6C5d0b2805F99Ece#code",
   skill: "npx skills add 0xdopewilly/wicket",
   /** The 1:51 demo film. */
   video: "https://youtu.be/gPr0UrvCyMc",

@@ -155,6 +155,14 @@ const CRITERIA: { w: number; name: B; claim: B; ev: Ev[] }[] = [
       { t: b("Wicket contract v2, verified on BscScan and Sourcify.", "Wicket 合约 v2，已在 BscScan 和 Sourcify 完成验证。"), href: SITE.bscscan, label: b(short(SITE.contract), short(SITE.contract)) },
       {
         t: b(
+          "Wicket Founding Humans, a second verified contract: a soulbound badge any founding-list member can mint once, gated on-chain by Wicket.",
+          "Wicket Founding Humans，第二个已验证合约：创始名单上的成员都能铸造一次的灵魂绑定徽章，由 Wicket 在链上把关。",
+        ),
+        href: "/humans",
+        label: b("/humans", "/humans"),
+      },
+      {
+        t: b(
           "Telegram bot with join-request approval, a mute-until-verified gate and a live verify page inside Telegram.",
           "Telegram 机器人：入群申请审批、验证前禁言的门禁，以及在 Telegram 内打开的实时验证页。",
         ),
@@ -181,8 +189,8 @@ const CRITERIA: { w: number; name: B; claim: B; ev: Ev[] }[] = [
       },
       {
         t: b(
-          "20 Foundry tests (unit, fuzz, invariant and a BNB Chain fork test against the real registry) and 92 web tests. MIT licensed.",
-          "20 个 Foundry 测试（单元、模糊、不变量，以及针对真实注册表的 BNB Chain 分叉测试）和 92 个 Web 测试。MIT 开源许可。",
+          "33 Foundry tests (unit, fuzz, invariant and BNB Chain fork tests against the real registry and founding list) and 94 web tests. MIT licensed.",
+          "33 个 Foundry 测试（单元、模糊、不变量，以及针对真实注册表和创始名单的 BNB Chain 分叉测试）和 94 个 Web 测试。MIT 开源许可。",
         ),
         href: SITE.github,
         label: b("GitHub", "GitHub"),
@@ -244,11 +252,11 @@ const CRITERIA: { w: number; name: B; claim: B; ev: Ev[] }[] = [
       },
       {
         t: b(
-          "Rooms are public, so one Agent ID-backed membership can unlock a Telegram group, a Discord role and an on-chain claim at once.",
-          "房间是公开的，所以同一个由 Agent ID 支撑的成员资格，可以同时解锁 Telegram 群、Discord 身份组和链上领取。",
+          "Humans-only for any contract: WicketGated gives onlyHuman, onlyMemberOf(room) and oncePerHuman(action). The Founding Humans badge uses it live, and its on-chain art turns red if the holder loses their Agent ID.",
+          "让任何合约只对真人开放：WicketGated 提供 onlyHuman、onlyMemberOf(room) 和 oncePerHuman(action)。创始真人徽章已在线上使用它，持有者一旦失去 Agent ID，链上生成的图案就会变红。",
         ),
-        href: "/#builders",
-        label: b("Builders", "开发者"),
+        href: "/humans",
+        label: b("WicketGated", "WicketGated"),
       },
     ],
   },

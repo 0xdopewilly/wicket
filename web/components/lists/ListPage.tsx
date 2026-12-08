@@ -166,6 +166,19 @@ export function ListPage({ id, url }: { id: string; url: string }) {
           </div>
         </header>
 
+        {id === SITE.foundingList && (
+          <a className={s.founding} href="/humans">
+            <b>{t("Founding Human badge", "创始真人徽章")}</b>
+            <span>
+              {t(
+                "Everyone on this list can mint a soulbound badge, once. The badge contract checks this list on BNB Chain before it mints.",
+                "名单上的每个人都可以铸造一枚灵魂绑定徽章，每人一次。徽章合约会在铸造前到 BNB Chain 上核对这份名单。",
+              )}
+            </span>
+            <i className="arr">→</i>
+          </a>
+        )}
+
         <div className={s.strip} aria-hidden>
           {Array.from({ length: filled }, (_, n) => (
             <i key={n} className={s.taken} style={{ ["--n" as string]: n }} />

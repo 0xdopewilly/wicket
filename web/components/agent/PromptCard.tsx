@@ -16,9 +16,11 @@ type Props = {
   calldata: string;
   copied: boolean;
   onCopied: () => void;
+  /** Name of the contract the call goes to, when it isn't Wicket itself. */
+  target?: { en: string; zh: string };
 };
 
-export function PromptCard({ step, title, prompt, to, calldata, copied, onCopied }: Props) {
+export function PromptCard({ step, title, prompt, to, calldata, copied, onCopied, target }: Props) {
   const { t } = useLang();
   return (
     <section className={a.card}>
@@ -39,11 +41,11 @@ export function PromptCard({ step, title, prompt, to, calldata, copied, onCopied
         {t(
           <>
             Paste it into <b>Binance AI Pro</b>, or any agent with the Agentic Wallet skill. Developer Mode must be on. Your agent shows a
-            preview: one call to Wicket, value 0, no approvals. Confirm it.
+            preview: one call to {target?.en ?? "Wicket"}, value 0, no approvals. Confirm it.
           </>,
           <>
             粘贴到 <b>Binance AI Pro</b>，或任何装有 Agentic Wallet Skill 的 Agent。需要先开启开发者模式。你的 Agent 会显示预览：一次对
-            Wicket 的合约调用，金额 0，无任何授权。确认即可。
+            {target?.zh ?? "Wicket"} 的合约调用，金额 0，无任何授权。确认即可。
           </>,
         )}{" "}
         <a href="/start" className={a.startLink}>
