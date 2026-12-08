@@ -308,6 +308,11 @@ export default async function JudgesPage() {
             }
           />
         </p>
+        <p className={s.watch}>
+          <a className="btn btn-yellow" href={SITE.video} target="_blank" rel="noreferrer">
+            <T en="Watch the demo (1:51)" zh="观看演示视频（1:51）" /> <span className="arr">↗</span>
+          </a>
+        </p>
         <dl className={s.live}>
           <div>
             <dt>

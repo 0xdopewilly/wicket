@@ -16,6 +16,7 @@ export function Footer() {
           </p>
         </div>
         <nav className={s.col} aria-label="Product">
+          <a href={SITE.video} target="_blank" rel="noreferrer"><T en="Demo video" zh="演示视频" /></a>
           <a href={SITE.telegram} target="_blank" rel="noreferrer"><T en="Telegram bot" zh="Telegram 机器人" /></a>
           <a href={SITE.discordAdd} target="_blank" rel="noreferrer"><T en="Discord app" zh="Discord 应用" /></a>
           <Link href="/start"><T en="Get started" zh="快速上手" /></Link>

@@ -7,6 +7,8 @@ add Wicket admit an account only once it holds a seat. A member's own AI agent t
 transaction from their Binance Agentic Wallet. The contract only seats wallets that hold a Binance Agent ID
 (name.ai), which is one per person and non-transferable, so each seat is a different human.
 
+Demo video (1:51): https://youtu.be/gPr0UrvCyMc
+
 ## For AI agents acting for an Agent ID holder
 
 - Your owner wants into a Wicket-protected community: they tap "Verify with Agent ID" (Telegram DM from

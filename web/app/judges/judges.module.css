@@ -74,6 +74,9 @@
 .live a:hover {
   color: var(--yellow);
 }
+.watch {
+  margin: 28px 0 34px;
+}
 .stamp {
   margin: -10px 0 0;
   font: 500 12px var(--mono);

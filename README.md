@@ -10,6 +10,7 @@ that hold an Agent ID. Agent IDs are one per person and cannot be transferred, s
 For places a bot can't go (an X giveaway, a WhatsApp community, an allowlist) there are **Wicket Lists**: a link
 that takes one entry per human, with an optional winner draw seeded by a block hash nobody knows in advance.
 
+- Demo video (1:51): https://youtu.be/gPr0UrvCyMc
 - Telegram bot: https://t.me/wicketid_bot
 - Discord app: [add to a server](https://discord.com/oauth2/authorize?client_id=1577701457312878722&scope=bot+applications.commands&permissions=268454912)
 - Site (English / 简体中文, add `?lang=zh` to any link): https://getwicket.vercel.app · Lists: https://getwicket.vercel.app/lists · Get started: https://getwicket.vercel.app/start · For judges: https://getwicket.vercel.app/judges
