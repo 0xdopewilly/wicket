@@ -1,4 +1,5 @@
 import { makeChain } from "./chain.ts";
+import { loadHistory } from "./history.ts";
 import { loadConfig, loadDiscordConfig } from "./config.ts";
 import { makeRest } from "./discord.ts";
 import type { LinkPlatform } from "./link.ts";
@@ -26,7 +27,7 @@ export function seatDeps(p: LinkPlatform): SeatDeps {
   if (p === "t") {
     const cfg = loadConfig();
     deps = {
-      chain: makeChain(cfg.wicket, cfg.rpcs, { registry: cfg.registry, deployBlock }),
+      chain: makeChain(cfg.wicket, cfg.rpcs, { registry: cfg.registry, deployBlock, history: loadHistory }),
       tagSecret: cfg.tagSecret,
       wicket: cfg.wicket,
       siteUrl: cfg.siteUrl,
@@ -39,7 +40,7 @@ export function seatDeps(p: LinkPlatform): SeatDeps {
   } else {
     const cfg = loadDiscordConfig();
     deps = {
-      chain: makeChain(cfg.wicket, cfg.rpcs, { deployBlock }),
+      chain: makeChain(cfg.wicket, cfg.rpcs, { deployBlock, history: loadHistory }),
       tagSecret: cfg.tagSecret,
       wicket: cfg.wicket,
       siteUrl: cfg.siteUrl,

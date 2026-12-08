@@ -1,6 +1,7 @@
 import { BaseError, ContractFunctionRevertedError, createPublicClient, fallback, http, type Hex } from "viem";
 import { bsc } from "viem/chains";
 import { AGENT_ID_REGISTRY, REGISTRY_ABI, WICKET_ABI } from "./abi.ts";
+import { sameRoom, scanFloor, type History } from "./history.ts";
 import { scanBack } from "./logs.ts";
 
 export type Seat = { holder: `0x${string}`; valid: boolean };
@@ -38,7 +39,7 @@ export const CHECK_BATCH = 150;
 export const DEPLOY_BLOCK = 137021171;
 const ENTERED = WICKET_ABI.find((x) => x.type === "event" && x.name === "Entered")!;
 
-export type ChainOptions = { registry?: `0x${string}`; deployBlock?: number };
+export type ChainOptions = { registry?: `0x${string}`; deployBlock?: number; history?: () => Promise<History> };
 
 export function makeChain(wicket: `0x${string}`, rpcs: string[], opts: ChainOptions = {}): Chain {
   const client = createPublicClient({
@@ -140,16 +141,22 @@ export function makeChain(wicket: `0x${string}`, rpcs: string[], opts: ChainOpti
     async findEntered(room, holder, pass) {
       try {
         const mine = (l: { args: { pass?: Hex } }) => l.args.pass?.toLowerCase() === pass.toLowerCase();
+        const h = opts.history ? await opts.history() : null;
+        const old = h?.events
+          .filter((e) => e.name === "Entered" && sameRoom(e.room, room) && sameRoom(e.holder, holder) && sameRoom(e.pass, pass))
+          .sort((a, b) => b.block - a.block)[0];
         const head = await logs.getBlockNumber();
+        const floor = h ? BigInt(scanFloor(Number(deployBlock), Number(head), h)) : deployBlock;
         // A member checking their seat was almost always seated minutes ago: newest windows first.
         const found = await scanBack(
           (fromBlock, toBlock) => logs.getLogs({ address: wicket, event: ENTERED, args: { room, holder }, fromBlock, toBlock }),
           head,
-          deployBlock,
+          floor,
           (all) => all.some(mine),
         );
         const hit = found.filter(mine).sort((a, b) => Number((b.blockNumber ?? 0n) - (a.blockNumber ?? 0n)))[0];
-        return hit?.transactionHash && hit.blockNumber !== null ? { tx: hit.transactionHash, block: Number(hit.blockNumber) } : null;
+        if (hit?.transactionHash && hit.blockNumber !== null) return { tx: hit.transactionHash, block: Number(hit.blockNumber) };
+        return old ? { tx: old.tx, block: old.block } : null;
       } catch {
         return null;
       }

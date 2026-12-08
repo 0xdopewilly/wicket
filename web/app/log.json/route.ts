@@ -1,10 +1,12 @@
 import { createPublicClient, http, type Hex } from "viem";
 import { bsc } from "viem/chains";
 import { WICKET_ABI } from "@/lib/wicket/abi.ts";
+import { loadHistory, scanFloor } from "@/lib/wicket/history.ts";
 import { scanBack } from "@/lib/wicket/logs.ts";
 
 // The gate log on the home page: the latest seats taken and given up on the Wicket contract,
-// read straight from BNB Chain events, each re-checked against the contract right now.
+// read from BNB Chain events, each re-checked against the contract right now. Events older than public
+// endpoints still serve (about a day) come from the history file (lib/wicket/history.ts).
 
 export const runtime = "nodejs";
 export const revalidate = 20;
@@ -49,6 +51,8 @@ export async function GET() {
       ((await client.getContractEvents({ address: WICKET, abi: WICKET_ABI, fromBlock, toBlock })) as unknown as Log[]).filter(
         (l) => l.eventName === "Entered" || l.eventName === "Left",
       );
+    const hist = await loadHistory();
+    const known = new Map(hist.events.map((e) => [BigInt(e.block), e.time]));
     let logs: Log[];
     if (seen && head > seen.upTo) {
       const fresh = await scanBack(read, head, seen.upTo + 1n);
@@ -56,7 +60,16 @@ export async function GET() {
     } else if (seen) {
       logs = seen.logs;
     } else {
-      logs = await scanBack(read, head, DEPLOY, (all) => all.length >= MAX * 2);
+      const past: Log[] = hist.events.map((e) => ({
+        eventName: e.name,
+        blockNumber: BigInt(e.block),
+        logIndex: e.logIndex,
+        transactionHash: e.tx,
+        args: { room: e.room, holder: e.holder, pass: e.pass },
+      }));
+      const floor = BigInt(scanFloor(Number(DEPLOY), Number(head), hist));
+      const fresh = floor <= head ? await scanBack(read, head, floor, (all) => all.length >= MAX * 2) : [];
+      logs = [...fresh, ...past];
     }
     logs.sort(newestFirst);
     logs = logs.filter((l, i) => i === 0 || !(l.transactionHash === logs[i - 1].transactionHash && l.logIndex === logs[i - 1].logIndex)).slice(0, KEEP);
@@ -77,11 +90,15 @@ export async function GET() {
             contracts: entered.map((l) => ({ address: WICKET, abi: WICKET_ABI, functionName: "status", args: [l.args.room!, l.args.pass!] }) as const),
           })
         : Promise.resolve([]),
-      Promise.all([...new Set(rows.map((l) => l.blockNumber))].map((n) => client.getBlock({ blockNumber: n }))),
+      Promise.all(
+        [...new Set(rows.map((l) => l.blockNumber))]
+          .filter((n) => !known.has(n))
+          .map((n) => client.getBlock({ blockNumber: n })),
+      ),
       client.readContract({ address: WICKET, abi: WICKET_ABI, functionName: "humans" }),
       client.readContract({ address: WICKET, abi: WICKET_ABI, functionName: "totalSeats" }),
     ]);
-    const time = new Map(blocks.map((b) => [b.number, Number(b.timestamp)]));
+    const time = new Map<bigint | null, number>([...known, ...blocks.map((b) => [b.number, Number(b.timestamp)] as const)]);
 
     const events: GateEvent[] = rows.map((l) => {
       const base = {

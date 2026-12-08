@@ -2,6 +2,7 @@ import type { Hex } from "viem";
 import type { Chain } from "./chain.ts";
 import type { ListChain } from "./list-chain.ts";
 import type { DrawWinner, ListDraw, ListEntry, ListMeta, ListView, MyEntry } from "./list-types.ts";
+import { asSeatLog, sameRoom, scanFloor, type History } from "./history.ts";
 import { scanBack } from "./logs.ts";
 import { drawSeed, drawWinners, findCloseBlock, foldSeats, passLabel, type Seat, type SeatLog } from "./lists.ts";
 
@@ -23,6 +24,8 @@ export type ListDeps = {
   draws?: Map<string, ListDraw & { status: "done" }>;
   /** room -> first block after the closing time. */
   closeAt?: Map<string, number>;
+  /** Events too old for public endpoints to still serve (see history.ts). */
+  history?: () => Promise<History>;
 };
 
 export type Standing = Seat & { valid: boolean; name?: string; label?: string; time: number };
@@ -43,6 +46,14 @@ export async function roomLogs(meta: ListMeta, head: number, d: ListDeps): Promi
   if (hit) {
     const fresh = await scanBack(read, BigInt(head), BigInt(hit.upTo + 1));
     logs = dedupe([...hit.logs, ...fresh]);
+  } else if (d.history) {
+    // Old events come from the history file; only the blocks after it are scanned.
+    const h = await d.history();
+    const past = h.events.filter((e) => sameRoom(e.room, meta.room) && e.block >= meta.since);
+    for (const e of past) d.times?.set(e.block, e.time);
+    const floor = scanFloor(meta.since, head, h);
+    const fresh = floor <= head ? await scanBack(read, BigInt(head), BigInt(floor)) : [];
+    logs = dedupe([...past.map(asSeatLog), ...fresh]);
   } else {
     logs = dedupe(await scanBack(read, BigInt(head), BigInt(meta.since)));
   }

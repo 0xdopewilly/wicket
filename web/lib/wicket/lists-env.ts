@@ -1,6 +1,7 @@
 import type { Hex } from "viem";
 import { AGENT_ID_REGISTRY } from "./abi.ts";
 import { makeChain, type Chain } from "./chain.ts";
+import { loadHistory } from "./history.ts";
 import { makeListChain } from "./list-chain.ts";
 import type { ListError } from "./list-types.ts";
 import type { ListDeps } from "./list-view.ts";
@@ -22,8 +23,9 @@ export function listsEnv(): ListsEnv {
   const registry = (process.env.AGENT_ID_REGISTRY || AGENT_ID_REGISTRY) as `0x${string}`;
   const deployBlock = process.env.WICKET_DEPLOY_BLOCK ? Number(process.env.WICKET_DEPLOY_BLOCK) : undefined;
   deps = {
-    chain: makeChain(wicket, rpcs, { registry, deployBlock }),
+    chain: makeChain(wicket, rpcs, { registry, deployBlock, history: loadHistory }),
     lc: makeListChain(wicket, rpcs, registry),
+    history: loadHistory,
     wicket,
     siteUrl: (process.env.SITE_URL || "https://getwicket.vercel.app").replace(/\/$/, ""),
     logs: new Map(),

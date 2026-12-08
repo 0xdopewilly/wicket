@@ -322,3 +322,37 @@ test("list preflight speaks about the list", async () => {
   assert.equal(free.ready, true);
   assert.equal(free.checks.find((c) => c.key === "seat")?.label, "Not on this list yet");
 });
+
+test("list view: seats older than the endpoints keep come from the history file; only newer blocks are scanned", async () => {
+  const meta = readList(listId({ ...BASE, since: 100, closes: 0, winners: 0 }))!;
+  // On chain: A long ago (its log is gone from public endpoints), B recently.
+  const old = ev("Entered", 150, 0, A, P1);
+  const recent = ev("Entered", 400_100, 0, B, P2);
+  const { lc, chain } = fakes([recent], { head: 400_200, names: { [A]: "ada" } });
+  const seen: [number, number][] = [];
+  const history = async () => ({
+    upTo: 390_000,
+    events: [
+      { ...old, room: meta.room, time: 1_796_000_123 },
+      { ...ev("Entered", 160, 0, C, P3), room: keccak256(toHex("another room")), time: 1 }, // other rooms are ignored
+    ],
+  });
+  const d: ListDeps = {
+    lc: { ...lc, logs: async (r, f, t) => (seen.push([f, t]), lc.logs(r, f, t)) },
+    chain,
+    now: () => 1_800_000_000_000,
+    logs: new Map(),
+    times: new Map(),
+    names: new Map(),
+    history,
+  };
+  const s = await buildList(meta, d);
+  assert.deepEqual(
+    s.view.entries.map((e) => [e.holder, e.name, e.time]),
+    [
+      [B, undefined, 1_796_000_000 + Math.floor(400_100 * 0.45)],
+      [A, "ada", 1_796_000_123],
+    ],
+  );
+  assert.equal(Math.min(...seen.map(([f]) => f)), 390_001, "the scan starts right after the history");
+});
