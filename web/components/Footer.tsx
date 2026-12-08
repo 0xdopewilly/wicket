@@ -21,6 +21,7 @@ export function Footer() {
           <a href={SITE.discordAdd} target="_blank" rel="noreferrer"><T en="Discord app" zh="Discord 应用" /></a>
           <Link href="/start"><T en="Get started" zh="快速上手" /></Link>
           <Link href="/lists"><T en="Lists" zh="名单" /></Link>
+          <Link href="/keys"><T en="Keys" zh="密钥" /></Link>
           <Link href="/docs"><T en="Docs" zh="文档" /></Link>
           <Link href="/#how"><T en="How it works" zh="工作原理" /></Link>
         </nav>

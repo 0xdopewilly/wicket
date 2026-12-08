@@ -69,6 +69,9 @@ export function Nav() {
           <Link href="/lists" data-keep="">
             {t("Lists", "名单")}
           </Link>
+          <Link href="/keys" data-keep="">
+            {t("Keys", "密钥")}
+          </Link>
           <Link href="/#builders">{t("Builders", "开发者")}</Link>
           <Link href="/docs" data-keep="" data-docs="">
             {t("Docs", "文档")}
@@ -105,6 +108,9 @@ export function Nav() {
             </a>
             <Link href="/lists">
               <b>{t("A list", "一份名单")}</b> <span>{t("For X, WhatsApp, anywhere", "用于 X、WhatsApp 或任何地方")}</span>
+            </Link>
+            <Link href="/keys">
+              <b>{t("An API", "一个 API")}</b> <span>{t("One key per human", "每人一把密钥")}</span>
             </Link>
           </div>
         </div>

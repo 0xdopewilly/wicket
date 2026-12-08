@@ -120,6 +120,14 @@ const CRITERIA: { w: number; name: B; claim: B; ev: Ev[] }[] = [
       },
       {
         t: b(
+          "Wicket Keys stop free-tier farming: one API key per human, checked by any API with one free read. Try the live Human Check API.",
+          "Wicket Keys 让免费额度不再被薅：每个真人一把 API 密钥，任何 API 免费读一次链就能校验。可以直接试用线上的 Human Check API。",
+        ),
+        href: "/keys",
+        label: b("/keys", "/keys"),
+      },
+      {
+        t: b(
           "An entry costs about 0.0000059 BNB in gas from the member's own wallet. Value 0, no tokens, no approvals, no custody.",
           "一次报名约 0.0000059 BNB 的 Gas 费，由成员自己的钱包支付。金额为 0，不涉及代币、授权或托管。",
         ),
@@ -165,8 +173,16 @@ const CRITERIA: { w: number; name: B; claim: B; ev: Ev[] }[] = [
       },
       {
         t: b(
-          "20 Foundry tests (unit, fuzz, invariant and a BNB Chain fork test against the real registry) and 80 web tests. MIT licensed.",
-          "20 个 Foundry 测试（单元、模糊、不变量，以及针对真实注册表的 BNB Chain 分叉测试）和 80 个 Web 测试。MIT 开源许可。",
+          "Wicket Keys: a key maker that never sends the key anywhere, a live demo API with a per-human quota, and a 12-line check for any API.",
+          "Wicket Keys：密钥生成器（密钥不会发往任何地方）、按真人计额度的线上演示 API，以及任何 API 都能用的 12 行校验代码。",
+        ),
+        href: "/keys",
+        label: b("/keys", "/keys"),
+      },
+      {
+        t: b(
+          "20 Foundry tests (unit, fuzz, invariant and a BNB Chain fork test against the real registry) and 92 web tests. MIT licensed.",
+          "20 个 Foundry 测试（单元、模糊、不变量，以及针对真实注册表的 BNB Chain 分叉测试）和 92 个 Web 测试。MIT 开源许可。",
         ),
         href: SITE.github,
         label: b("GitHub", "GitHub"),
@@ -212,6 +228,14 @@ const CRITERIA: { w: number; name: B; claim: B; ev: Ev[] }[] = [
       },
       {
         t: b(
+          "API keys backed by a human: the key's fingerprint is a seat on BNB Chain, so any API checks it without a database, and rate limits count people instead of keys. Agents get their own key in one call.",
+          "由真人背书的 API 密钥：密钥的指纹就是 BNB Chain 上的一个席位，任何 API 不用数据库就能校验，限流按人计算而不是按密钥。Agent 一次调用就能拿到自己的密钥。",
+        ),
+        href: "/keys",
+        label: b("Wicket Keys", "Wicket Keys"),
+      },
+      {
+        t: b(
           "Lists without a server: the link carries the list, the room is derived from it, and the entries live on BNB Chain.",
           "无需服务器的名单：链接本身携带名单，房间由它推导，报名记录存在 BNB Chain 上。",
         ),
@@ -250,10 +274,10 @@ const TRY = [
     href: SITE.telegramAdd,
   },
   {
-    k: b("Any time", "随时"),
-    t: b("Read the chain", "读取链上数据"),
-    d: b("Every seat and entry is an event on the Wicket contract. The gate log replays them live.", "每个席位、每条报名都是 Wicket 合约上的事件，门禁日志会实时回放。"),
-    href: "/#live",
+    k: b("1 minute", "1 分钟"),
+    t: b("Get an API key", "领取 API 密钥"),
+    d: b("Make a key, send one call from your agent, then ask the Human Check API about any wallet.", "生成密钥，让你的 Agent 发一次调用，然后用 Human Check API 查询任意钱包。"),
+    href: "/keys",
   },
 ];
 

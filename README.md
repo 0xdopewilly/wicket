@@ -10,10 +10,14 @@ that hold an Agent ID. Agent IDs are one per person and cannot be transferred, s
 For places a bot can't go (an X giveaway, a WhatsApp community, an allowlist) there are **Wicket Lists**: a link
 that takes one entry per human, with an optional winner draw seeded by a block hash nobody knows in advance.
 
+For APIs and AI agents there are **Wicket Keys**: one API key per human. A key only works while its owner's agent
+holds a seat for it with their Agent ID, and any API checks a key with one free read on BNB Chain. No sign-up with
+Wicket, no database.
+
 - Demo video (1:51): https://youtu.be/gPr0UrvCyMc
 - Telegram bot: https://t.me/wicketid_bot
 - Discord app: [add to a server](https://discord.com/oauth2/authorize?client_id=1577701457312878722&scope=bot+applications.commands&permissions=268454912)
-- Site (English / 简体中文, add `?lang=zh` to any link): https://getwicket.vercel.app · Lists: https://getwicket.vercel.app/lists · Get started: https://getwicket.vercel.app/start · For judges: https://getwicket.vercel.app/judges
+- Site (English / 简体中文, add `?lang=zh` to any link): https://getwicket.vercel.app · Lists: https://getwicket.vercel.app/lists · Keys: https://getwicket.vercel.app/keys · Get started: https://getwicket.vercel.app/start · For judges: https://getwicket.vercel.app/judges
 - Contract: [`0xf455725efd0DfcD4FbBf97CD756850e2168E4A10`](https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code) (BNB Chain, verified on BscScan and Sourcify)
 - Agent ID registry: [`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`](https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F)
 - Agent skill: `npx skills add 0xdopewilly/wicket`
@@ -87,6 +91,24 @@ time and number of winners live in its id, and its entries live on BNB Chain in 
   `keccak256(seed ‖ i) mod pool.length`. Anyone can re-run it from the CSV export and the block hash.
 - **Safety:** the instruction an entrant gives their agent never contains the list's title or any other text from
   the list's creator, so a list can't smuggle instructions into someone's agent.
+
+## Wicket Keys
+
+Free tiers, trials and faucets get farmed by people who make endless keys, and an agent can make a thousand a
+minute. A Wicket key is one API key per human: it only works while its owner holds a seat for it, and a seat needs
+an Agent ID. It uses the same contract, so there is nothing new to deploy and nothing to sign up for.
+
+- **Service:** the API picks its own name, ideally its domain. **Room:** `keccak256("wicket:keys:v1:" + service)`.
+- **Key:** `wk_<service>_<32 random hex>`, made on the owner's device. **Pass:** `keccak256("wicket:key:v1:" + key)`.
+  Only the pass goes on chain, so the chain holds a fingerprint of the key and never the key.
+- **Turn on:** the owner's agent calls `enter(room, pass)`. One seat per Agent ID per room means one live key per
+  human per API. **Turn off** (a leaked key): `leave(room)`; the key dies everywhere at once.
+- **Check:** `check(room, pass)` returns `(holder, valid)`: one free `eth_call`, no call to Wicket. `valid` is false
+  once the holder loses their Agent ID. Rate-limit by `holder`, not by key, so swapping keys never buys more.
+- **Live demo:** the Human Check API, `GET /api/human?who=<name.ai | wallet>` with `Authorization: Bearer wk_human-check_...`,
+  answers "is this wallet a unique human?" and allows 30 calls a minute per human. Get a key at https://getwicket.vercel.app/keys,
+  or `GET /api/keys/new?service=<name>` from an agent. The 12-line check in TypeScript is on that page and in
+  [web/lib/wicket/keys.ts](web/lib/wicket/keys.ts).
 
 ## How Agent ID is used
 
@@ -168,9 +190,10 @@ contracts/          Foundry: Wicket.sol; unit, fuzz, invariant and BNB Chain for
 web/                Next.js on Vercel: Telegram webhook (app/api/telegram), Discord interactions
                     (app/api/discord), Discord sweep (app/api/discord/sweep), live state (app/state.json),
                     gate log (app/log.json), verify page (app/v, app/api/v), Lists (app/lists, app/l, app/api/lists),
+                    Keys (app/keys, app/api/keys, demo API app/api/human),
                     setup guide + check (app/start, app/api/setup/check), judges page (app/judges)
 web/lib/wicket/     Bot logic for both platforms, HMAC tags, signed links, preflight, Lists (ids, tickets,
-                    draws), chain reads, log scanning, API clients, and their tests
+                    draws), Keys, chain reads, log scanning, API clients, and their tests
 skills/wicket/      Agent skill (SKILL.md) for agents using the Binance Agentic Wallet
 mcp/                MCP server (wicket-mcp): seven tools over the public API and the contract; no keys
 .github/workflows/  The 15-minute Discord sweep
@@ -179,7 +202,7 @@ deployments/        Deployed addresses
 
 ```bash
 cd contracts && forge test            # 20 tests: unit, fuzz, invariant, BNB Chain fork
-cd web && pnpm install && pnpm test   # 80 tests: bots, sweep, signatures, tags, verify links, preflight, Lists, draws
+cd web && pnpm install && pnpm test   # 92 tests: bots, sweep, signatures, tags, verify links, preflight, Lists, draws, Keys
 ```
 
 Running your own: set `WICKET_TAG_SECRET` and `WICKET_ADDRESS`, plus `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`,

@@ -181,7 +181,7 @@ type Words = {
 };
 
 /** What the seat checks say: a community seat (verify links) or a list entry (Wicket Lists). */
-const WORDS_EN: Record<"seat" | "list" | "setup", Words> = {
+const WORDS_EN: Record<"seat" | "list" | "setup" | "key", Words> = {
   seat: {
     mine: { label: "Already seated for this account", detail: "Nothing to send. This page lets you in." },
     member: {
@@ -207,6 +207,19 @@ const WORDS_EN: Record<"seat" | "list" | "setup", Words> = {
     alreadySeated: { label: "This Agent ID is already on this list", detail: "One entry per Agent ID on each list." },
     broken: "This ticket is broken. Get a new one.",
   },
+  key: {
+    mine: { label: "This key is already on", detail: "Nothing to send. The key works now." },
+    member: {
+      label: "This Agent ID already has a live key for this API",
+      detail:
+        "One key per Agent ID for each API. To swap it for this one, ask your agent to turn the old key off (leave on the Wicket contract for this API), then send the instruction again.",
+    },
+    takeover: { label: "Free to take", detail: "The wallet behind this key lost its Agent ID, so your transaction takes the key over." },
+    free: { label: "No key for this API yet", detail: "This Agent ID can turn on one key for this API." },
+    passTaken: (h) => ({ label: "Another Agent ID already turned this key on", detail: `Wallet ${h} did it first. Make a new key and send that instead.` }),
+    alreadySeated: { label: "This Agent ID already has a live key for this API", detail: "One key per Agent ID for each API." },
+    broken: "This key is broken. Make a new one.",
+  },
   // The /start setup check simulates an entry into a fresh room, so only "free" can come up.
   setup: {
     mine: { label: "Already entered", detail: "Nothing to send." },
@@ -219,7 +232,7 @@ const WORDS_EN: Record<"seat" | "list" | "setup", Words> = {
   },
 };
 
-const WORDS_ZH: Record<"seat" | "list" | "setup", Words> = {
+const WORDS_ZH: Record<"seat" | "list" | "setup" | "key", Words> = {
   seat: {
     mine: { label: "该账号已入座", detail: "无需发送任何交易，此页面会直接放行。" },
     member: {
@@ -244,6 +257,18 @@ const WORDS_ZH: Record<"seat" | "list" | "setup", Words> = {
     alreadySeated: { label: "这个 Agent ID 已在名单上", detail: "每份名单，一个 Agent ID 只能报名一次。" },
     broken: "这张入场券已失效，请重新领取。",
   },
+  key: {
+    mine: { label: "这把密钥已经启用", detail: "无需发送任何交易，密钥现在就能用。" },
+    member: {
+      label: "这个 Agent ID 已为这个 API 启用过一把密钥",
+      detail: "每个 API，一个 Agent ID 只能有一把有效密钥。如需换成这把，请先让你的 Agent 停用旧密钥（对这个 API 调用 Wicket 合约的 leave），再重新发送指令。",
+    },
+    takeover: { label: "可以接管", detail: "原先启用这把密钥的钱包已失去 Agent ID，你的交易会接管它。" },
+    free: { label: "还没有这个 API 的密钥", detail: "这个 Agent ID 可以为这个 API 启用一把密钥。" },
+    passTaken: (h) => ({ label: "另一个 Agent ID 已启用这把密钥", detail: `钱包 ${h} 先启用了它。请生成一把新密钥再发送。` }),
+    alreadySeated: { label: "这个 Agent ID 已为这个 API 启用过一把密钥", detail: "每个 API，一个 Agent ID 只能有一把有效密钥。" },
+    broken: "这把密钥已失效，请重新生成。",
+  },
   setup: {
     mine: { label: "已报名", detail: "无需发送任何交易。" },
     member: { label: "已报名", detail: "每份名单，一个 Agent ID 只能报名一次。" },
@@ -265,7 +290,7 @@ export async function preflightCore(
   pass: Hex,
   input: string,
   chain: Chain,
-  kind: "seat" | "list" | "setup",
+  kind: "seat" | "list" | "setup" | "key",
   lang: Lang = "en",
 ): Promise<Preflight> {
   const w = (lang === "zh" ? WORDS_ZH : WORDS_EN)[kind];

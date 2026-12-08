@@ -8,9 +8,11 @@ description: |
   another account", or asks how many Wicket seats their Agent ID holds. Also use it when the user wants
   to enter a Wicket List (a getwicket.vercel.app/l/... link: a giveaway, allowlist or sign-up that takes
   one entry per human), "enter this list with my Agent ID", or check whether their list entry landed.
+  Also use it when an API asks for a Wicket key (wk_...), or the user wants "a Wicket key", "an API key
+  with my Agent ID", or to turn a leaked Wicket key off.
 metadata:
   author: wicket
-  version: '2.1.0'
+  version: '2.2.0'
   requires: binance-agentic-wallet skill (baw CLI), Developer Mode on
 ---
 
@@ -79,6 +81,27 @@ each Agent ID can enter once. The list's room is public: `keccak256("wicket:list
   `seed = keccak256(abi.encodePacked(blockHash, room))`, then for i = 0..k-1
   `idx = uint256(keccak256(abi.encodePacked(seed, uint256(i)))) % remaining.length` over the entries that
   stood at that block, in chain order, removing each winner. Anyone can re-run it.
+
+## Get a Wicket key for an API (one key per human)
+
+Some APIs only take Wicket keys: one live key per human per API, so free tiers can't be farmed. The demo is
+the Human Check API on getwicket.vercel.app (service `human-check`). A key works while the user's Agent ID
+holds a seat for it.
+
+1. Make the key yourself if you can: `key = "wk_" + service + "_" + 32 random lowercase hex characters`
+   from a secure random source. Otherwise `GET https://getwicket.vercel.app/api/keys/new?service=<service>`
+   returns `{key, room, pass, to, calldata, prompt, off}` (nothing is stored on Wicket's side).
+2. If you made it yourself: `POST https://getwicket.vercel.app/api/keys/ticket` with `{service, pass}` where
+   `pass = keccak256("wicket:key:v1:" + key)`; the key itself is never sent. It returns `{to, calldata, prompt}`.
+3. Check `to`, `value: 0` and the calldata as in Verify step 1 (selector `0x88565243`, room =
+   `keccak256("wicket:keys:v1:" + service)`), then preview, show the user, and execute only after they confirm.
+4. `POST https://getwicket.vercel.app/api/keys/check` with `{key}` until `state` is `live`. Then send
+   `Authorization: Bearer <key>` to the API. Keep the key secret like a password; show it only to the user.
+
+- `AlreadySeated` means this Agent ID already has a live key for that API. To replace it (a leaked key),
+  send the `off` call from step 1 (`leave(room)`), then turn the new key on.
+- States: `pending` = not on yet, `live` = works, `revoked` = turned off with leave, `lost` = the wallet no
+  longer holds an Agent ID.
 
 ## Leave a room (move a seat to another account)
 

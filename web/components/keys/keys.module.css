@@ -1,0 +1,270 @@
+/* Wicket Keys: the live key maker on /keys. Built on the shared agent cards. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.maker,
+.keycard,
+.try {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  animation: rise 0.7s var(--ease) both;
+}
+.tag {
+  margin: 0;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+.h2 {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.sub {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.sub code {
+  color: var(--text);
+}
+.big {
+  justify-content: center;
+  width: 100%;
+  font-size: 17px;
+  padding-block: 16px;
+}
+.other summary,
+.off summary,
+.curlBox summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 14px;
+}
+.other summary:hover,
+.off summary:hover,
+.curlBox summary:hover {
+  color: var(--text);
+}
+.field {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.field input,
+.ask input {
+  font: 15px var(--mono);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+.field input:focus,
+.ask input:focus {
+  outline: none;
+  border-color: var(--yellow);
+}
+.err {
+  margin: 0;
+  color: var(--red);
+  font-size: 14px;
+}
+.fine {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.flow {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.keycard {
+  border-color: var(--ghost);
+  transition: border-color 0.6s var(--ease), box-shadow 0.6s var(--ease);
+}
+.keycard[data-state="live"] {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 1px var(--yellow), 0 24px 80px -30px var(--glow);
+}
+.keycard[data-state="lost"],
+.keycard[data-state="revoked"] {
+  border-color: var(--red);
+}
+.keyhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font: 600 12px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--bg-3);
+  color: var(--muted);
+}
+.badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.badge[data-state="live"] {
+  background: var(--yellow);
+  color: var(--on-yellow);
+}
+.badge[data-state="live"] i {
+  animation: none;
+}
+.badge[data-state="lost"],
+.badge[data-state="revoked"] {
+  color: var(--red);
+}
+.svc {
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+.key {
+  display: block;
+  font: 500 clamp(14px, 1.5vw, 17px) / 1.5 var(--mono);
+  overflow-wrap: anywhere;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px dashed var(--ghost);
+  color: var(--text);
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mini {
+  font: 600 13px var(--sans);
+  color: var(--text);
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.mini:hover {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+.backed {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.backed b {
+  color: var(--yellow);
+}
+.tryHead {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 17px;
+}
+.tryHead b {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: #000;
+  font-size: 13px;
+}
+.ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.json {
+  margin: 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font: 12.5px/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 340px;
+  overflow: auto;
+  animation: rise 0.5s var(--ease) both;
+}
+.json[data-ok] {
+  border-color: var(--yellow);
+}
+.http {
+  color: var(--yellow);
+  font-weight: 600;
+}
+.pre {
+  margin: 10px 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font: 12.5px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.off {
+  padding: 4px 4px 0;
+}
+.off p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.reset {
+  justify-self: start;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: 14px var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.reset:hover {
+  color: var(--text);
+}
+@media (max-width: 560px) {
+  .ask {
+    grid-template-columns: 1fr;
+  }
+}

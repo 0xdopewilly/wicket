@@ -63,6 +63,8 @@ const PURPOSE = {
   telegram: "It takes my Wicket seat for one Telegram group.",
   discord: "It takes my Wicket seat for one Discord server.",
   list: "It enters me in a Wicket List: one entry per human.",
+  key: "It turns on my Wicket key for one API: one key per human.",
+  "key-off": "It turns off my Wicket key for one API, so a leaked copy stops working.",
 } as const;
 
 /**

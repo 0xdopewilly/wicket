@@ -39,6 +39,23 @@ entry is a seat on the Wicket contract in the list's room, so each Agent ID can 
   keccak256(abi.encodePacked(seed, uint256(i))) mod remaining, over entries standing at that block in chain
   order, each winner removed. Reproducible by anyone.
 
+## Wicket Keys (one API key per human, for APIs and agents)
+
+A key only works while its owner holds a Wicket seat for it, and a seat needs an Agent ID: one live key per human
+per API. Any API checks a key with one free read; nothing is stored off-chain and nobody signs up with Wicket.
+
+- service: the API's own name, lowercase letters, digits, dots, hyphens (ideally its domain). Demo: `human-check`.
+- room = keccak256("wicket:keys:v1:" + service); key = "wk_" + service + "_" + 32 random lowercase hex;
+  pass = keccak256("wicket:key:v1:" + key). Only the pass goes on chain. Make the key locally when you can.
+- Turn on: `enter(room, pass)` from the Agentic Wallet holding the Agent ID (preview first, execute after the owner
+  confirms). Turn off a leaked key: `leave(room)`.
+- Check: `check(room, pass)` → `(holder, valid)`. Rate-limit by holder, not by key.
+- `GET /api/keys/new?service=<name>` → `{key, room, pass, to, calldata, prompt, off}` (a fresh key, not stored).
+- `POST /api/keys/ticket {service, pass}` → the same call for a key you made yourself (the key is never sent).
+- `POST /api/keys/check {key}` → `{service, state: live|pending|revoked|lost, holder?, handle?}`.
+- Demo API: `GET /api/human?who=<name.ai | 0x wallet>` with `Authorization: Bearer wk_human-check_...` →
+  `{wallet, name, agentId, human, wicket: {everSeated, seatsNow}, caller}`. 30 calls a minute per human.
+
 ## Contract
 
 - Wicket v2 (BNB Chain 56): 0xf455725efd0DfcD4FbBf97CD756850e2168E4A10. Verified on BscScan and Sourcify.
