@@ -2,45 +2,98 @@
 
 [![Wicket: verified humans on BNB Chain](https://getwicket.vercel.app/badge/wicket/humans.svg)](https://getwicket.vercel.app) [![Human Check API keys](https://getwicket.vercel.app/badge/key/human-check.svg)](https://getwicket.vercel.app/keys)
 
-**One account per human in Telegram groups and Discord servers, proven by a Binance Agent ID on BNB Chain.**
+**One per human, proven by a Binance Agent ID on BNB Chain.** One account per chat, one entry per list, one API
+key per API, one claim per contract.
 
-Wicket is a Telegram bot ([@wicketid_bot](https://t.me/wicketid_bot)), a Discord app and a smart contract on
-BNB Chain. A community that adds Wicket admits an account only once it holds a seat. A member's own AI agent
-takes the seat with one transaction from their Binance Agentic Wallet, and the contract only seats wallets
-that hold an Agent ID. Agent IDs are one per person and cannot be transferred, so every seat is a different human.
+A Binance Agent ID is one per Binance user, can't be transferred, and lives on BNB Chain where any contract can
+read it. Wicket turns it into a **seat**: one seat per Agent ID per room, held in one public contract. The person's
+own AI agent takes the seat with one transaction from their Binance Agentic Wallet. Nobody connects a wallet to a
+website, and nobody hands over an identity.
 
-For places a bot can't go (an X giveaway, a WhatsApp community, an allowlist) there are **Wicket Lists**: a link
-that takes one entry per human, with an optional winner draw seeded by a block hash nobody knows in advance.
+Everything below runs on that one contract, live on BNB Chain mainnet.
 
-For APIs and AI agents there are **Wicket Keys**: one API key per human. A key only works while its owner's agent
-holds a seat for it with their Agent ID, and any API checks a key with one free read on BNB Chain. No sign-up with
-Wicket, no database.
+| | For | "One per human" means | Try it |
+|---|---|---|---|
+| **Chats** | Telegram groups, Discord servers | one account per human; the rest stay muted or never get the role | [@wicketid_bot](https://t.me/wicketid_bot), [Discord app](https://discord.com/oauth2/authorize?client_id=1577701457312878722&scope=bot+applications.commands&permissions=268454912) |
+| **Lists** | anywhere a link goes: X giveaways, WhatsApp, allowlists | one entry per human, with a winner draw nobody can rig | [/lists](https://getwicket.vercel.app/lists) |
+| **Keys** | APIs, free tiers, faucets, AI agents | one live API key per human per API | [/keys](https://getwicket.vercel.app/keys) |
+| **WicketGated** | any smart contract on BNB Chain | `onlyHuman`, `onlyMemberOf(room)`, `oncePerHuman(action)` | [/humans](https://getwicket.vercel.app/humans) |
+| **Badges** | websites, READMEs, community pages | a live count of verified humans, read from the chain | the two at the top of this file |
 
-For contracts there is **WicketGated**: `onlyHuman`, `onlyMemberOf(room)` and `oncePerHuman(action)` in one
-inherit. Its live example is **Wicket Founding Humans**, a soulbound badge only the founding list can mint, once each.
+## Links
 
-- Demo video (1:51): https://youtu.be/gPr0UrvCyMc
-- Telegram bot: https://t.me/wicketid_bot
-- Discord app: [add to a server](https://discord.com/oauth2/authorize?client_id=1577701457312878722&scope=bot+applications.commands&permissions=268454912)
-- Site (English / 简体中文, add `?lang=zh` to any link): https://getwicket.vercel.app · Lists: https://getwicket.vercel.app/lists · Keys: https://getwicket.vercel.app/keys · Founding Humans: https://getwicket.vercel.app/humans · Get started: https://getwicket.vercel.app/start · For judges: https://getwicket.vercel.app/judges
-- Contract: [`0xf455725efd0DfcD4FbBf97CD756850e2168E4A10`](https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code) (BNB Chain, verified on BscScan and Sourcify)
-- Agent ID registry: [`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`](https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F)
-- Agent skill: `npx skills add 0xdopewilly/wicket`
-- MCP server: `npx -y wicket-mcp` ([npm](https://www.npmjs.com/package/wicket-mcp), official MCP Registry `io.github.0xdopewilly/wicket-mcp`, source in [mcp/](mcp)); seven tools: check an Agent ID, make and read lists, get the entry call, verify links, on-chain membership
+- **Demo video (1:51):** https://youtu.be/gPr0UrvCyMc
+- **Site** (English and 简体中文, add `?lang=zh` to any link): https://getwicket.vercel.app
+- **For judges** (each claim next to its proof): https://getwicket.vercel.app/judges
+- **Get started** (claim an Agent ID, turn on Developer Mode, check your wallet): https://getwicket.vercel.app/start
+- **Docs:** https://getwicket.vercel.app/docs
+- **Telegram bot:** https://t.me/wicketid_bot
+- **Discord app:** [add to a server](https://discord.com/oauth2/authorize?client_id=1577701457312878722&scope=bot+applications.commands&permissions=268454912)
+- **Wicket Lists:** https://getwicket.vercel.app/lists
+- **Wicket Keys + Human Check API:** https://getwicket.vercel.app/keys
+- **Founding Humans + WicketGated:** https://getwicket.vercel.app/humans
+- **Agent skill:** `npx skills add 0xdopewilly/wicket` (or read https://getwicket.vercel.app/skill.md)
+- **MCP server:** `npx -y wicket-mcp` ([npm](https://www.npmjs.com/package/wicket-mcp), official MCP Registry
+  `io.github.0xdopewilly/wicket-mcp`, source in [mcp/](mcp))
+- **For LLMs:** https://getwicket.vercel.app/llms.txt
+
+### On BNB Chain (chain id 56)
+
+| Contract | Address | |
+|---|---|---|
+| Wicket v2 | [`0xf455725efd0DfcD4FbBf97CD756850e2168E4A10`](https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code) | verified on BscScan and [Sourcify](https://repo.sourcify.dev/56/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10), block 137021171 |
+| Wicket Founding Humans | [`0x49E44797e98433632f823ADA6C5d0b2805F99Ece`](https://bscscan.com/address/0x49E44797e98433632f823ADA6C5d0b2805F99Ece#code) | verified on BscScan and [Sourcify](https://repo.sourcify.dev/56/0x49E44797e98433632f823ADA6C5d0b2805F99Ece), block 138222635 |
+| Binance Agent ID registry | [`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`](https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F) | Binance's; Wicket only reads it |
+| Wicket v1 (superseded) | `0x41500a1d0eE72f7b1BA28f05251b0B39c6F4ED02` | see [deployments/bsc.json](deployments/bsc.json) |
+
+Live numbers come straight from the contract: the badges above, https://getwicket.vercel.app/state.json, and
+the full seat log at https://getwicket.vercel.app/log.json.
 
 Built for the Binance Wallet × BNB Chain Agent ID Hackathon.
 
 ## Why
 
-Crypto communities are run over by bots, sock puppets and airdrop farms. Captcha bots stop scripts, not
-people with fifty accounts. What a community really wants is a cheap proof that each account is a
-different person, without collecting anyone's wallet or identity.
+Crypto communities are run over by bots, sock puppets and airdrop farms. Captcha bots stop scripts, not people
+with fifty accounts. Free API tiers and faucets get farmed the same way, and an AI agent can make a thousand
+accounts a minute. What everyone actually wants is a cheap proof that each account, entry or key is a different
+person, without collecting anyone's wallet, phone number or identity.
 
-A Binance Agent ID is that proof. Each Binance user can claim exactly one, it can't be transferred or sold,
-and it lives on BNB Chain where any contract can check it. Wicket turns it into a seat: one seat per
-Agent ID per community, and one Agent ID per chat account.
+A Binance Agent ID is that proof. Each Binance user can claim exactly one, it can't be transferred or sold, and it
+lives on BNB Chain where any contract can check it. Wicket makes it usable everywhere: in a chat, behind a link,
+in an API and inside another contract.
 
-## How it works
+## How Agent ID is used
+
+| Agent ID property | What Wicket does with it |
+|---|---|
+| One per person | One seat per Agent ID per room: one account per community, one entry per list, one live key per API |
+| Non-transferable | A seat, a key or a badge can't be bought, sold or rented |
+| On-chain on BNB Chain | The contract checks `balanceOf` and the `handleOf` → `ownerOfHandle` round trip on every seat and every check |
+| Belongs to an Agentic Wallet | The member's own agent does the verification; nobody connects a wallet to a website |
+| Composable | `isMember(room, wallet)` and `isAgent(wallet)` let any contract be humans-only (see WicketGated) |
+| Names | Wicket resolves `name.ai` to a wallet for preflight checks, and shows list entries and badges by their Agent ID name |
+| Can be lost | If a wallet stops holding its Agent ID, every seat, key and check on it stops counting at once, and its Founding Human badge turns red |
+
+Every community, list, API and contract that adds Wicket gives its people a reason to claim an Agent ID.
+
+## The seat: one contract under everything
+
+```
+enter(room, pass)    take a seat: one per Agent ID per room, one Agent ID per pass
+check(room, pass)    -> (holder, valid)     valid re-checks the Agent ID live
+isMember(room, who)  -> bool                for other contracts
+```
+
+- A **room** is a 32-byte tag for a place: a Telegram group, a Discord server, a list or an API.
+- A **pass** is a 32-byte tag for the thing being let in: a chat account, a list ticket or an API key.
+- The contract refuses a second seat for the same Agent ID in a room (`AlreadySeated`), a second Agent ID on the
+  same pass (`PassTaken`), and any wallet without a working Agent ID (`NoAgentID`).
+- `leave(room)` gives a seat up. The contract remembers every pass that ever held a seat, so an account that lost
+  its seat can be told apart from one that never had one.
+
+The full function list is under [Contracts](#contracts).
+
+## Chats: Telegram and Discord
 
 1. **Join.** Someone joins a Telegram group that uses Wicket (the bot mutes them and posts a "Verify with
    Agent ID" button), or presses "Verify with Agent ID" on a Discord server's Wicket panel.
@@ -82,124 +135,17 @@ The page shows the exact prompt to paste into the agent, can dry-run it first (r
 (unmuted, join request approved, or Discord role) with no extra tap. It decides from the member's real state in the
 chat, so reloading never repeats anything.
 
-## Wicket Lists
+### Commands
 
-A list is one entry per human, anywhere a link can go. There is no bot and no database: the list's title, closing
-time and number of winners live in its id, and its entries live on BNB Chain in the same contract.
+| Where | Command | What it does |
+|---|---|---|
+| Telegram | `/verify` | Sends the member their agent instruction and verify link |
+| Telegram | `/wicket` | The group's verified count and its live badge |
+| Discord | `/wicket-setup` | Creates **Wicket Verified** and posts the verify panel |
+| Discord | `/verify` | Same as the panel button, from any channel |
+| Discord | `/wicket` | The server's verified count and its live badge |
 
-- **Room:** `keccak256("wicket:list:v1:" + id)`. Public on purpose, so any contract can call `isMember(room, wallet)`.
-- **Entry:** a ticket is a pass with an optional handle in its first bytes and 16 random bytes after, so nobody can
-  take someone else's pass first. The entrant's agent calls `enter(room, pass)`; the contract seats one pass per
-  Agent ID per room. Entries show the entrant's Agent ID name, read from the registry.
-- **Draw:** the pool is every entry before the first block after closing time, in (block, log index) order. The seed
-  is `keccak256(blockHash ‖ room)` of that block, and winner `i` is removed from the pool at
-  `keccak256(seed ‖ i) mod pool.length`. Anyone can re-run it from the CSV export and the block hash.
-- **Safety:** the instruction an entrant gives their agent never contains the list's title or any other text from
-  the list's creator, so a list can't smuggle instructions into someone's agent.
-
-## Wicket Keys
-
-Free tiers, trials and faucets get farmed by people who make endless keys, and an agent can make a thousand a
-minute. A Wicket key is one API key per human: it only works while its owner holds a seat for it, and a seat needs
-an Agent ID. It uses the same contract, so there is nothing new to deploy and nothing to sign up for.
-
-- **Service:** the API picks its own name, ideally its domain. **Room:** `keccak256("wicket:keys:v1:" + service)`.
-- **Key:** `wk_<service>_<32 random hex>`, made on the owner's device. **Pass:** `keccak256("wicket:key:v1:" + key)`.
-  Only the pass goes on chain, so the chain holds a fingerprint of the key and never the key.
-- **Turn on:** the owner's agent calls `enter(room, pass)`. One seat per Agent ID per room means one live key per
-  human per API. **Turn off** (a leaked key): `leave(room)`; the key dies everywhere at once.
-- **Check:** `check(room, pass)` returns `(holder, valid)`: one free `eth_call`, no call to Wicket. `valid` is false
-  once the holder loses their Agent ID. Rate-limit by `holder`, not by key, so swapping keys never buys more.
-- **Live demo:** the Human Check API, `GET /api/human?who=<name.ai | wallet>` with `Authorization: Bearer wk_human-check_...`,
-  answers "is this wallet a unique human?" and allows 30 calls a minute per human. Get a key at https://getwicket.vercel.app/keys,
-  or `GET /api/keys/new?service=<name>` from an agent. The 12-line check in TypeScript is on that page and in
-  [web/lib/wicket/keys.ts](web/lib/wicket/keys.ts).
-
-## Live badges
-
-An SVG that shows a live count from BNB Chain, for a website or a README (like the ones at the top of this file):
-`/badge/wicket/humans.svg`, `/badge/list/<list id>.svg`, `/badge/key/<service>.svg`, and for a Telegram group or
-Discord server a signed `/badge/tg/<token>.svg` or `/badge/dc/<token>.svg` that the bot's `/wicket` command hands
-out, so nobody can turn a chat id into a member count.
-
-## How Agent ID is used
-
-| Agent ID property | What Wicket does with it |
-|---|---|
-| One per person | One seat per Agent ID per community, so one account per human |
-| Non-transferable | A verified seat can't be bought, sold or rented |
-| On-chain on BNB Chain | The contract checks `balanceOf` and the `handleOf` → `ownerOfHandle` round trip on every seat and every check |
-| Belongs to an Agentic Wallet | The member's agent does the verification; nobody connects a wallet to a website |
-| Composable | `isMember(room, wallet)` lets any contract limit an airdrop, allowlist or vote to a community's verified humans, or to a Wicket List |
-| Names | Wicket resolves `name.ai` to a wallet for the preflight and shows each list entry's Agent ID name |
-
-Every community that adds Wicket gives its members a reason to claim an Agent ID.
-
-## Privacy and safety
-
-- **No wallet connection, QR code, pairing code, seed phrase or key, ever.** The agent sends one public
-  transaction from the member's own wallet, after the member confirms the preview.
-- **Nothing on-chain links a chat account to a wallet.** `room` and `pass` are HMAC-SHA256 tags keyed by the
-  bot's secret, in separate namespaces for Telegram and Discord. Outsiders can't tell which community a room is
-  or which account a pass is.
-- **What members can see:** everyone in a community receives the same room tag, so a member could list which
-  Agent IDs sit in their room. They still can't tell which account each one uses. This is inherent to any
-  on-chain gate; Wicket never displays it.
-- **What the operator can see:** whoever runs the bot holds the tag secret, so it could link accounts to wallets.
-  Wicket's bot doesn't store or show that link anywhere; run your own bot if that matters to you.
-- **The bot stores nothing.** It recomputes tags from ids and reads seats from the chain. The Telegram activity
-  cache only remembers "checked recently".
-- **Not a lookup tool.** Wicket never shows a member's wallet or `.ai` name to anyone else.
-- **Discord role safety:** Wicket creates **Wicket Verified** with no permissions, and refuses to hand out that
-  role if anyone later gives it moderator or admin permissions.
-- **Contract permissions:** no owner, no admin, no upgrade, no pause, no mint, no fees, no withdraw. Every
-  function is non-payable. It never holds, moves or approves tokens. Its only external calls are read-only
-  views on the Agent ID registry, which is not a proxy.
-- **Known limit:** a transaction is public while pending, so someone could copy a member's pending pass and
-  seat it with their own Agent ID first. That spends their one seat in that community to verify someone
-  else's account, and the member can still use the community.
-
-## Contract
-
-`contracts/src/Wicket.sol`, v2.
-
-| Function | Notes |
-|---|---|
-| `enter(bytes32 room, bytes32 pass)` | Take a seat. Reverts `NoAgentID`, `AlreadySeated(pass)`, `PassTaken(holder)`, `EmptyTag`. A pass held by a wallet that no longer passes the Agent ID check is taken over |
-| `leave(bytes32 room)` | Give up your seat in a room |
-| `check(room, pass) → (holder, valid)` | `valid` re-checks the Agent ID |
-| `status(room, pass) → (holder, valid, wasUsed)` | Adds whether the pass ever held a seat |
-| `checkMany(room, passes) → bool[]` | Batch re-check |
-| `isMember(room, wallet) → bool` | For other contracts |
-| `isAgent(address) → bool` | Agent ID balance plus handle round trip |
-| `seats(room)`, `roomsOf(holder)`, `totalSeats()`, `humans()`, `used(room, pass)` | Counters; `humans` is distinct Agent IDs ever seated |
-
-Selectors: `enter` `0x88565243`, `leave` `0x5265303c`.
-
-Tests: unit tests for every rule, a BNB Chain fork test against the real registry, and an invariant suite
-that runs 32,768 random enter / leave / lose-ID / re-claim calls per run and checks that seats, passes and
-counters always agree in both directions.
-
-v1 (`0x41500a1d0eE72f7b1BA28f05251b0B39c6F4ED02`) is superseded; see [deployments/bsc.json](deployments/bsc.json).
-
-### Humans-only for any contract: WicketGated
-
-`contracts/src/WicketGated.sol` (MIT) is a small abstract contract any project on BNB Chain can inherit:
-
-| Modifier | The caller |
-|---|---|
-| `onlyHuman` | holds a working Binance Agent ID, checked live on every call |
-| `onlyMemberOf(room)` | is a verified member of a Wicket room: a Telegram group, Discord server, Wicket List or key room |
-| `oncePerHuman(action)` | hasn't done `action` before; an Agent ID lives in one wallet and can't move, so once per wallet is once per human |
-
-Its reference use is live: **Wicket Founding Humans**
-[`0x49E44797e98433632f823ADA6C5d0b2805F99Ece`](https://bscscan.com/address/0x49E44797e98433632f823ADA6C5d0b2805F99Ece#code)
-(BNB Chain, verified on BscScan and Sourcify), a soulbound ERC-721 (ERC-5192) for the people on the founding list.
-`mint()` is `onlyMemberOf(FOUNDING_LIST_ROOM) oncePerHuman("mint")` and nothing else. The art and metadata are
-built on-chain and read live, so a badge whose holder loses their Agent ID turns red. No owner, no admin, no fees.
-Mint at https://getwicket.vercel.app/humans (selector `mint()` `0x1249c58b`).
-
-## Add Wicket
+### Add Wicket to a community
 
 **Telegram**
 1. Add [@wicketid_bot](https://t.me/wicketid_bot) to the group.
@@ -212,34 +158,327 @@ Mint at https://getwicket.vercel.app/humans (selector `mint()` `0x1249c58b`).
 2. In the channel newcomers can see, run `/wicket-setup`. It creates **Wicket Verified** and posts the verify panel.
 3. Give your other channels to **Wicket Verified** and hide them from @everyone. `/verify` and `/wicket` work anywhere.
 
+## Wicket Lists: one entry per human
+
+A list works anywhere a link can go: an X giveaway, a WhatsApp community, an allowlist, a sign-up. There is no bot
+and no database: the list's title, closing time and number of winners live in its id, and its entries live on BNB
+Chain in the same contract.
+
+- **Make one** at https://getwicket.vercel.app/lists, or `POST /api/lists` with `{title, closes?, winners?}`.
+- **Room:** `keccak256("wicket:list:v1:" + id)`. Public on purpose, so any contract can call `isMember(room, wallet)`.
+- **Entry:** a ticket is a pass with an optional handle in its first bytes and 16 random bytes after, so nobody can
+  take someone else's pass first. The entrant's agent calls `enter(room, pass)`; the contract seats one pass per
+  Agent ID per room. Entries show the entrant's Agent ID name, read from the registry.
+- **Draw:** the pool is every entry before the first block after closing time, in (block, log index) order. The seed
+  is `keccak256(blockHash ‖ room)` of that block, and winner `i` is removed from the pool at
+  `keccak256(seed ‖ i) mod pool.length`. Anyone can re-run it from the CSV export and the block hash.
+- **Safety:** the instruction an entrant gives their agent never contains the list's title or any other text from
+  the list's creator, so a list can't smuggle instructions into someone's agent.
+- **Founding list:** Wicket's own list, [Wicket founding humans](https://getwicket.vercel.app/l/MXwyOWw2Y298MHwwfGpybmZjd3UzfFdpY2tldCBmb3VuZGluZyBodW1hbnM),
+  is live on the home page and is the gate for the Founding Humans badge.
+
+## Wicket Keys: one API key per human
+
+Free tiers, trials and faucets get farmed by people who make endless keys, and an agent can make a thousand a
+minute. A Wicket key only works while its owner holds a seat for it, and a seat needs an Agent ID. It uses the same
+contract, so there is nothing new to deploy, nothing to sign up for, and no database on either side.
+
+| Piece | Value |
+|---|---|
+| Service | The API picks its own name, ideally its domain: lowercase letters, digits, `.` and `-`, up to 48 |
+| Room | `keccak256("wicket:keys:v1:" + service)` |
+| Key | `wk_<service>_<32 random hex>`, made on the owner's device |
+| Pass | `keccak256("wicket:key:v1:" + key)`. Only the pass goes on chain: a fingerprint of the key, never the key |
+| Turn on | The owner's agent calls `enter(room, pass)`. One seat per Agent ID per room = one live key per human per API |
+| Turn off | `leave(room)`. A leaked key dies everywhere at once, and the owner can turn a new one on |
+| Check | `check(room, pass)` → `(holder, valid)`: one free `eth_call`, no call to Wicket |
+
+A key is **pending** (made, not on yet), **live**, **revoked** (turned off by its owner) or **lost** (the wallet
+behind it no longer holds an Agent ID). Rate-limit by `holder`, not by key: the holder is the person, so swapping
+keys never buys more calls.
+
+### Check a key in your API
+
+The whole integration, in TypeScript with [viem](https://viem.sh) (also exported from
+[web/lib/wicket/keys.ts](web/lib/wicket/keys.ts)):
+
+```ts
+import { createPublicClient, http, keccak256, parseAbi, toBytes } from "viem";
+import { bsc } from "viem/chains";
+
+const WICKET = "0xf455725efd0DfcD4FbBf97CD756850e2168E4A10";
+const SERVICE = "api.example.com"; // your API's name: pick it, no sign-up
+const abi = parseAbi(["function check(bytes32 room, bytes32 pass) view returns (address holder, bool valid)"]);
+const bnb = createPublicClient({ chain: bsc, transport: http() });
+
+/** The human behind a Wicket key, or null. Rate-limit by this address, not by key. */
+export async function wicketHuman(key: string) {
+  if (!key.startsWith(`wk_${SERVICE}_`)) return null;
+  const room = keccak256(toBytes(`wicket:keys:v1:${SERVICE}`));
+  const pass = keccak256(toBytes(`wicket:key:v1:${key}`));
+  const [holder, valid] = await bnb.readContract({ address: WICKET, abi, functionName: "check", args: [room, pass] });
+  return valid ? holder : null;
+}
+```
+
+### Live demo: the Human Check API
+
+`GET https://getwicket.vercel.app/api/human?who=<name.ai | wallet>` with `Authorization: Bearer wk_human-check_...`
+answers "is this wallet a unique human?": its Agent ID name, whether that Agent ID is valid, and how many Wicket
+seats it holds. It allows 30 calls a minute **per human**, whichever key they use.
+
+| Status | `code` | Meaning |
+|---|---|---|
+| 200 | | `{who, wallet, name, agentId, human, wicket: {everSeated, seatsNow}, note, caller}` |
+| 400 | `bad-input` | `who` is not an Agent ID name or a wallet |
+| 401 | `no-key`, `wrong-service` | No Wicket key, or a key made for another API |
+| 403 | `key-pending`, `key-revoked`, `key-lost` | The key isn't on, was turned off, or its wallet lost its Agent ID |
+| 429 | `per-human-limit` | 30 calls a minute per human; a new key doesn't reset it |
+
+Get a key at https://getwicket.vercel.app/keys (it's made in your browser and only its fingerprint is sent), or
+from an agent:
+
+| Endpoint | Body | Returns |
+|---|---|---|
+| `GET /api/keys/new?service=<name>` | | `{key, room, pass, to, calldata, prompt, off}`; nothing is stored |
+| `POST /api/keys/ticket` | `{service, pass}` | `{room, to, calldata, prompt, off}` for a key made elsewhere; the key is never sent |
+| `POST /api/keys/check` | `{key}`, or `Authorization: Bearer <key>` | The key's state and holder |
+| `POST /api/keys/preflight` | `{who, service, pass}` | Resolves `name.ai`, simulates `enter()` from that wallet, checks gas |
+
+## WicketGated: humans-only for any contract
+
+[`contracts/src/WicketGated.sol`](contracts/src/WicketGated.sol) (MIT) is a small abstract contract any project on
+BNB Chain can copy and inherit:
+
+| Modifier | The caller |
+|---|---|
+| `onlyHuman` | holds a working Binance Agent ID, checked live on every call |
+| `onlyMemberOf(room)` | is a verified member of a Wicket room: a Telegram group, Discord server, Wicket List or key room |
+| `oncePerHuman(action)` | hasn't done `action` before; an Agent ID lives in one wallet and can't move, so once per wallet is once per human |
+
+It reverts with `NotHuman(who)`, `NotMember(room, who)` or `AlreadyDone(action, who)`, and `done(action, who)` is
+public so a frontend can ask first.
+
+```solidity
+// copy contracts/src/WicketGated.sol from github.com/0xdopewilly/wicket (MIT)
+import {WicketGated, IWicket} from "./WicketGated.sol";
+
+contract Drop is WicketGated {
+    // keccak256("wicket:list:v1:" + your Wicket List id), or any room
+    bytes32 constant LIST = 0x2e164d707aa7006f3cef0467549662f4aa8e6e701df65e867b3b68fdec996e8e;
+
+    constructor() WicketGated(IWicket(0xf455725efd0DfcD4FbBf97CD756850e2168E4A10)) {}
+
+    // only people on the list, once each
+    function claim() external onlyMemberOf(LIST) oncePerHuman("claim") {
+        // ...
+    }
+
+    // any Agent ID holder, checked live
+    function vote(uint8 option) external onlyHuman oncePerHuman("vote") {
+        // ...
+    }
+}
+```
+
+### Live example: Wicket Founding Humans
+
+[`0x49E44797e98433632f823ADA6C5d0b2805F99Ece`](https://bscscan.com/address/0x49E44797e98433632f823ADA6C5d0b2805F99Ece#code)
+is a soulbound ERC-721 (ERC-5192) for the people on the founding list. Mint at https://getwicket.vercel.app/humans.
+
+- `mint()` is `onlyMemberOf(FOUNDING_LIST_ROOM) oncePerHuman("mint")` and nothing else. Selector `0x1249c58b`.
+- Soulbound: every transfer and approval reverts `Soulbound()`, and `locked(id)` is always true.
+- The art and metadata are built on chain (`tokenJSON(id)`, `tokenURI(id)`) and read live. A badge shows its
+  number and its holder's Agent ID name; if the holder loses their Agent ID it turns red and reads "AGENT ID GONE".
+- No owner, no admin, no fees, no withdraw.
+
+The /humans page checks whether a wallet or `name.ai` can mint (`POST /api/humans/check` with `{who}`), gives the
+agent its prompt, and shows the wall of minted badges.
+
+## Live badges
+
+An SVG with a live count from BNB Chain, for a website or a README. Cached for 60 seconds.
+
+| Badge | Shows |
+|---|---|
+| `/badge/wicket/humans.svg` | Distinct Agent IDs that ever took a Wicket seat |
+| `/badge/list/<list id>.svg` | Entries on a Wicket List |
+| `/badge/key/<service>.svg` | Keys turned on for an API (one per human) |
+| `/badge/tg/<token>.svg`, `/badge/dc/<token>.svg` | Verified members of a Telegram group or Discord server |
+
+Chat badges use a signed token that the bot's `/wicket` command hands out, so nobody can turn a chat id into a
+member count. Every list page has a button that copies its badge as Markdown.
+
+```md
+[![Wicket](https://getwicket.vercel.app/badge/wicket/humans.svg)](https://getwicket.vercel.app)
+```
+
+## For AI agents
+
+Wicket is built to be used by the member's own agent, so agents get their own tools:
+
+- **Agent skill** ([skills/wicket/SKILL.md](skills/wicket/SKILL.md), `npx skills add 0xdopewilly/wicket`): how to
+  verify in a chat, enter a list, get and turn on a Wicket key, read every error, and what never to do (no seed
+  phrases, private keys, pairing codes or QR scans, ever). Written for the Binance Agentic Wallet.
+- **MCP server** (`npx -y wicket-mcp`): seven tools over the public API and the contract, no keys needed.
+- **Plain HTTP:** every page an agent needs has a JSON twin (below), and https://getwicket.vercel.app/llms.txt
+  describes them all.
+
+| MCP tool | What it does |
+|---|---|
+| `wicket_check` | Is this wallet or `name.ai` a working Agent ID, ready to take a seat? |
+| `wicket_make_list` | Make a Wicket List |
+| `wicket_list` | Read a list: open or closed, entries, names, the draw |
+| `wicket_ticket` | Get a ticket and the entry call for a list |
+| `wicket_seat` | Read a verify link |
+| `wicket_member` | Agent ID and `isMember(room, wallet)`, on chain |
+| `wicket_stats` | Humans and seats, live from the contract |
+
+### Public API
+
+All on https://getwicket.vercel.app, no auth unless noted.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /state.json` | Contract, registry, live `humans` and `seats` |
+| `GET /log.json` | The seat log: every enter and leave, read from the contract |
+| `POST /api/setup/check` | `{who}`: is this wallet or `name.ai` ready (Agent ID, handle round trip, gas)? |
+| `POST /api/lists` | `{title, closes?, winners?}`: make a list |
+| `GET /api/lists/<id>` | A list's entries and draw (`?pass=` adds the viewer's own entry) |
+| `GET /api/lists/<id>/ticket` | A fresh ticket: `{room, pass, to, calldata, prompt}` |
+| `POST /api/lists/<id>/check` | `{who, pass?}`: preflight an entry from that wallet |
+| `GET /api/lists/<id>/csv` | Every entry with block and log index, to re-run the draw |
+| `GET /api/v/<token>` | State of a signed verify link |
+| `POST /api/v/<token>/check` | Preflight the seat for that link from a wallet |
+| `GET /api/keys/new`, `POST /api/keys/ticket`, `/check`, `/preflight` | Wicket Keys (above) |
+| `GET /api/human?who=` | Human Check API; needs `Authorization: Bearer wk_human-check_...` |
+| `POST /api/humans/check` | `{who}`: can this wallet mint a Founding Human? |
+| `GET /badge/<kind>/<id>.svg` | Live badges |
+
+## Privacy and safety
+
+- **No wallet connection, QR code, pairing code, seed phrase or private key, ever.** The agent sends one public
+  transaction from the member's own wallet, after the member confirms the preview.
+- **Nothing on-chain links a chat account to a wallet.** For chats, `room` and `pass` are HMAC-SHA256 tags keyed by
+  the bot's secret, in separate namespaces for Telegram and Discord. Outsiders can't tell which community a room is
+  or which account a pass is.
+- **Keys never leave the owner's device.** The site makes the key in the browser and sends only its fingerprint.
+  The chain holds `keccak256` of the key, which can't be turned back into the key.
+- **What members can see:** everyone in a community receives the same room tag, so a member could list which
+  Agent IDs sit in their room. They still can't tell which account each one uses. This is inherent to any
+  on-chain gate; Wicket never displays it.
+- **What the operator can see:** whoever runs the bot holds the tag secret, so it could link accounts to wallets.
+  Wicket's bot doesn't store or show that link anywhere; run your own bot if that matters to you.
+- **Nothing is stored.** The bot recomputes tags from ids and reads seats from the chain; the Telegram activity
+  cache only remembers "checked recently". Lists, keys and badges have no database either.
+- **Not a lookup tool for chats.** Wicket never shows a chat member's wallet or `.ai` name to anyone else. Lists
+  are public by design and show each entrant's Agent ID name.
+- **Strangers can't steer your agent.** Every prompt Wicket hands an agent is fixed text plus the contract address
+  and calldata. It never includes words written by a list's creator or an API.
+- **Discord role safety:** Wicket creates **Wicket Verified** with no permissions, and refuses to hand out that
+  role if anyone later gives it moderator or admin permissions.
+- **Contract permissions:** neither contract has an owner, admin, upgrade, pause, fee or withdraw function, and
+  neither is payable. Neither holds, moves or approves tokens. Their only external calls are read-only views:
+  Wicket reads the Agent ID registry (not a proxy), and Founding Humans reads Wicket and the registry.
+- **Known limit:** a transaction is public while pending, so someone could copy a member's pending pass and
+  seat it with their own Agent ID first. That spends their one seat in that room to let someone else's account in,
+  and the member can still get in. List tickets and keys carry 16 random bytes, so they can't be guessed before
+  they're sent.
+
+## Contracts
+
+### Wicket (`contracts/src/Wicket.sol`, v2)
+
+| Function | Notes |
+|---|---|
+| `enter(bytes32 room, bytes32 pass)` | Take a seat. Reverts `NoAgentID`, `AlreadySeated(pass)`, `PassTaken(holder)`, `EmptyTag`. A pass held by a wallet that no longer passes the Agent ID check is taken over |
+| `leave(bytes32 room)` | Give up your seat in a room |
+| `check(room, pass) → (holder, valid)` | `valid` re-checks the Agent ID |
+| `status(room, pass) → (holder, valid, wasUsed)` | Adds whether the pass ever held a seat |
+| `checkMany(room, passes) → bool[]` | Batch re-check |
+| `isMember(room, wallet) → bool` | For other contracts |
+| `isAgent(address) → bool` | Agent ID balance plus handle round trip |
+| `passOf(room, holder)`, `used(room, pass)` | Lookups |
+| `seats(room)`, `roomsOf(holder)`, `seen(holder)`, `totalSeats()`, `humans()` | Counters; `humans` is distinct Agent IDs ever seated |
+
+Selectors: `enter` `0x88565243`, `leave` `0x5265303c`.
+
+### WicketGated (`contracts/src/WicketGated.sol`)
+
+`WICKET` (immutable), `onlyHuman`, `onlyMemberOf(room)`, `oncePerHuman(action)`, `done(action, who)`. Errors
+`NotHuman`, `NotMember`, `AlreadyDone`.
+
+### FoundingHumans (`contracts/src/FoundingHumans.sol`)
+
+| Function | Notes |
+|---|---|
+| `mint() → id` | `onlyMemberOf(ROOM) oncePerHuman("mint")`; stores the holder's Agent ID name |
+| `totalSupply`, `tokenOf(holder)`, `mintedAt(id)` | Counters and lookups |
+| `balanceOf`, `ownerOf`, `tokenURI`, `tokenJSON` | ERC-721 reads; art and metadata built on chain, read live |
+| `locked(id)` | ERC-5192: always true |
+| `transferFrom`, `safeTransferFrom`, `approve`, `setApprovalForAll` | Always revert `Soulbound()` |
+| `ROOM`, `AGENT_ID`, `WICKET` | The founding list's room, the Agent ID registry, the Wicket contract |
+
+### Tests
+
+```bash
+cd contracts && forge test            # 33 tests
+cd web && pnpm install && pnpm test   # 94 tests
+```
+
+- **Contracts (33):** unit tests for every rule in Wicket, WicketGated and FoundingHumans; fuzz tests; an
+  invariant suite that runs 32,768 random enter / leave / lose-ID / re-claim calls per run and checks that seats,
+  passes and counters always agree in both directions; and BNB Chain fork tests against the real Agent ID registry,
+  including a real founding-list member minting badge #1 against the deployed Wicket.
+- **Web (94):** both bots, the Discord sweep, Discord signatures, HMAC tags, signed links, preflight in English and
+  Chinese, list ids, tickets and draws, Keys (service names, key format, hashes, calldata, states, the per-human
+  quota), badge tokens and badge SVGs.
+
 ## Repository
 
 ```
 contracts/          Foundry: Wicket.sol, WicketGated.sol, FoundingHumans.sol; unit, fuzz, invariant and BNB Chain
                     fork tests
-web/                Next.js on Vercel: Telegram webhook (app/api/telegram), Discord interactions
-                    (app/api/discord), Discord sweep (app/api/discord/sweep), live state (app/state.json),
-                    gate log (app/log.json), verify page (app/v, app/api/v), Lists (app/lists, app/l, app/api/lists),
-                    Keys (app/keys, app/api/keys, demo API app/api/human), Founding Humans (app/humans),
-                    live badges (app/badge),
-                    setup guide + check (app/start, app/api/setup/check), judges page (app/judges)
-web/lib/wicket/     Bot logic for both platforms, HMAC tags, signed links, preflight, Lists (ids, tickets,
-                    draws), Keys, chain reads, log scanning, API clients, and their tests
+web/                Next.js on Vercel
+  app/api/telegram                    Telegram webhook
+  app/api/discord                     Discord interactions, plus /sweep for the 15-minute role re-check
+  app/v, app/api/v                    Live verify page and its API
+  app/lists, app/l, app/api/lists     Wicket Lists
+  app/keys, app/api/keys              Wicket Keys; app/api/human is the Human Check API
+  app/humans, app/api/humans          Founding Humans and WicketGated
+  app/badge                           Live badges
+  app/start, app/api/setup            Setup guide and wallet check
+  app/judges, app/docs                For judges; docs
+  app/state.json, app/log.json        Live state and the seat log
+web/lib/wicket/     Bot logic for both platforms, HMAC tags, signed links, preflight, Lists (ids, tickets, draws),
+                    Keys, badges, Founding Humans reads, chain reads, log scanning, and their tests
+web/scripts/        Telegram webhook and Discord command setup, seat history sync
 skills/wicket/      Agent skill (SKILL.md) for agents using the Binance Agentic Wallet
-mcp/                MCP server (wicket-mcp): seven tools over the public API and the contract; no keys
+mcp/                MCP server (wicket-mcp)
 .github/workflows/  The 15-minute Discord sweep
-deployments/        Deployed addresses
+deployments/        Deployed addresses, deploy transactions and blocks
 ```
 
-```bash
-cd contracts && forge test            # 33 tests: unit, fuzz, invariant, BNB Chain fork (Wicket + Founding Humans)
-cd web && pnpm install && pnpm test   # 92 tests: bots, sweep, signatures, tags, verify links, preflight, Lists, draws, Keys
-```
+### Run your own
 
-Running your own: set `WICKET_TAG_SECRET` and `WICKET_ADDRESS`, plus `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`,
-`TELEGRAM_WEBHOOK_SECRET` for Telegram, and `DISCORD_APP_ID`, `DISCORD_PUBLIC_KEY`, `DISCORD_BOT_TOKEN`, `CRON_SECRET`
-for Discord. Deploy `web/`, then run `node scripts/set-webhook.ts <url>/api/telegram` and
-`node scripts/discord-register.ts <url>/api/discord`.
+Deploy `web/` (Next.js) with these variables:
+
+| Variable | For |
+|---|---|
+| `WICKET_TAG_SECRET` | HMAC key for chat tags, verify links and badge tokens. Keep it secret |
+| `WICKET_ADDRESS` | The Wicket contract (`0xf455725efd0DfcD4FbBf97CD756850e2168E4A10`, or your own) |
+| `WICKET_DEPLOY_BLOCK` | Optional: where to start reading logs (`137021171`) |
+| `AGENT_ID_REGISTRY` | Optional: defaults to the Binance Agent ID registry |
+| `BSC_RPC`, `BSC_LOG_RPC` | Optional: comma-separated RPC URLs; public BNB Chain RPCs by default |
+| `SITE_URL` | Optional: your deployment's URL |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | Telegram |
+| `DISCORD_APP_ID`, `DISCORD_PUBLIC_KEY`, `DISCORD_BOT_TOKEN`, `CRON_SECRET` | Discord |
+
+Then run `node scripts/set-webhook.ts <url>/api/telegram` and `node scripts/discord-register.ts <url>/api/discord`.
+Public RPCs only keep about a day of logs, so `node scripts/history-sync.mjs` saves the seat history to
+`web/lib/wicket/history.json`.
+
+Lists, Keys, badges and WicketGated need no setup: they only read the public contract.
 
 ## License
 
