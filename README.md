@@ -19,6 +19,7 @@ Everything below runs on that one contract, live on BNB Chain mainnet.
 | **Keys** | APIs, free tiers, faucets, AI agents | one live API key per human per API | [/keys](https://getwicket.vercel.app/keys) |
 | **WicketGated** | any smart contract on BNB Chain | `onlyHuman`, `onlyMemberOf(room)`, `oncePerHuman(action)` | [/humans](https://getwicket.vercel.app/humans) |
 | **Badges** | websites, READMEs, community pages | a live count of verified humans, read from the chain | the two at the top of this file |
+| **My Wicket** | every holder | one page with your seats, API keys and Founding Human badge, read live from the chain | [/me](https://getwicket.vercel.app/me) |
 
 ## Links
 
@@ -32,6 +33,7 @@ Everything below runs on that one contract, live on BNB Chain mainnet.
 - **Wicket Lists:** https://getwicket.vercel.app/lists
 - **Wicket Keys + Human Check API:** https://getwicket.vercel.app/keys
 - **Founding Humans + WicketGated:** https://getwicket.vercel.app/humans
+- **My Wicket** (your dashboard: type your `.ai` name): https://getwicket.vercel.app/me
 - **Agent skill:** `npx skills add 0xdopewilly/wicket` (or read https://getwicket.vercel.app/skill.md)
 - **MCP server:** `npx -y wicket-mcp` ([npm](https://www.npmjs.com/package/wicket-mcp), official MCP Registry
   `io.github.0xdopewilly/wicket-mcp`, source in [mcp/](mcp))
@@ -340,6 +342,7 @@ All on https://getwicket.vercel.app, no auth unless noted.
 
 | Endpoint | What it does |
 |---|---|
+| `GET /api/me?who=<name.ai \| wallet>` | Everything one holder has: Agent ID status, seats (named where the room is known), API keys, Founding Human badge |
 | `GET /state.json` | Contract, registry, live `humans` and `seats` |
 | `GET /log.json` | The seat log: every enter and leave, read from the contract |
 | `POST /api/setup/check` | `{who}`: is this wallet or `name.ai` ready (Agent ID, handle round trip, gas)? |
@@ -354,6 +357,16 @@ All on https://getwicket.vercel.app, no auth unless noted.
 | `GET /api/human?who=` | Human Check API; needs `Authorization: Bearer wk_human-check_...` |
 | `POST /api/humans/check` | `{who}`: can this wallet mint a Founding Human? |
 | `GET /badge/<kind>/<id>.svg` | Live badges |
+
+## My Wicket: your dashboard
+
+https://getwicket.vercel.app/me shows everything one Agent ID has on Wicket: whether the Agent ID is valid, every
+seat it holds (with date and transaction), its API keys and its Founding Human badge. You "sign in" by typing your
+`.ai` name. There's no password and no wallet connection because everything on the page is already public on BNB
+Chain, and nothing on it can be changed without your own agent. Seats in the founding list and in key rooms are
+named; Telegram and Discord rooms show as "Private room", because the chain only holds their hash. Lists you
+entered and keys you made in the same browser are recognised and named too, and a key made on another device can be
+added to the browser after its fingerprint is checked against the chain.
 
 ## Privacy and safety
 
@@ -446,6 +459,7 @@ web/                Next.js on Vercel
   app/lists, app/l, app/api/lists     Wicket Lists
   app/keys, app/api/keys              Wicket Keys; app/api/human is the Human Check API
   app/humans, app/api/humans          Founding Humans and WicketGated
+  app/me, app/api/me                  My Wicket: one holder's seats, keys and badge
   app/badge                           Live badges
   app/start, app/api/setup            Setup guide and wallet check
   app/judges, app/docs                For judges; docs

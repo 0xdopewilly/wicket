@@ -70,6 +70,12 @@ per API. Any API checks a key with one free read; nothing is stored off-chain an
 SVG with a live count from BNB Chain: `/badge/wicket/humans.svg`, `/badge/list/<id>.svg`, `/badge/key/<service>.svg`.
 Telegram groups and Discord servers get a signed `/badge/tg/<token>.svg` or `/badge/dc/<token>.svg` from `/wicket`.
 
+## My Wicket (one holder's dashboard)
+
+- Page: https://getwicket.vercel.app/me?who=<name.ai or wallet>. No sign-in: everything shown is public on BNB Chain.
+- JSON: GET https://getwicket.vercel.app/api/me?who=<name.ai or wallet>[&services=a,b] -> {wallet, name, agentId, everSeated, seatsNow, founding: {onList, id, image, live}, keys: [{service, room, pass, off: {calldata, prompt}}], seats: [{room, pass, kind: founding|key|room, service?, block, time, tx}]}.
+- Use it to answer "what do I have on Wicket?" for the user, or to find the turn-off call for one of their keys.
+
 ## Contract
 
 - Wicket v2 (BNB Chain 56): 0xf455725efd0DfcD4FbBf97CD756850e2168E4A10. Verified on BscScan and Sourcify.

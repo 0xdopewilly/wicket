@@ -66,13 +66,16 @@ export function Nav() {
         <div className={s.links}>
           <Link href="/#how">{t("How it works", "工作原理")}</Link>
           <Link href="/start">{t("Start", "上手")}</Link>
-          <Link href="/lists" data-keep="">
+          <Link href="/lists" data-keep="" data-roomier="">
             {t("Lists", "名单")}
           </Link>
-          <Link href="/keys" data-keep="">
+          <Link href="/keys" data-keep="" data-roomy="">
             {t("Keys", "密钥")}
           </Link>
           <Link href="/#builders">{t("Builders", "开发者")}</Link>
+          <Link href="/me" data-keep="">
+            {t("My Wicket", "我的 Wicket")}
+          </Link>
           <Link href="/docs" data-keep="" data-docs="">
             {t("Docs", "文档")}
           </Link>
@@ -97,7 +100,8 @@ export function Nav() {
         </button>
         <div className={s.add}>
           <button className={s.addBtn} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-            {t("Add Wicket", "添加 Wicket")}
+            {t("Add", "添加")}
+            <span className={s.addTail}> Wicket</span>
           </button>
           <div className={s.menu} data-open={open || undefined} onClick={() => setOpen(false)}>
             <a href={SITE.telegramAdd} target="_blank" rel="noreferrer">

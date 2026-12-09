@@ -23,6 +23,7 @@ export function Footer() {
           <Link href="/lists"><T en="Lists" zh="名单" /></Link>
           <Link href="/keys"><T en="Keys" zh="密钥" /></Link>
           <Link href="/humans"><T en="Founding Humans" zh="创始真人" /></Link>
+          <Link href="/me"><T en="My Wicket" zh="我的 Wicket" /></Link>
           <Link href="/docs"><T en="Docs" zh="文档" /></Link>
           <Link href="/#how"><T en="How it works" zh="工作原理" /></Link>
         </nav>
