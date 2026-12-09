@@ -107,6 +107,87 @@
 .add {
   position: relative;
 }
+.more {
+  position: relative;
+  flex: none;
+}
+.moreBtn {
+  height: 44px;
+  padding: 0 12px 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.2s, background-color 0.2s;
+}
+.moreBtn:hover,
+.moreBtn[aria-expanded="true"] {
+  color: var(--text);
+  background: var(--bg-3);
+}
+.burger {
+  display: none;
+  width: 16px;
+  gap: 3px;
+}
+.burger i {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.chev {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+}
+.chev[data-open] {
+  transform: translateY(1px) rotate(225deg);
+}
+.moreMenu {
+  left: 0;
+  right: auto;
+  width: 260px;
+}
+.small {
+  display: none;
+}
+.menu a.docsItem {
+  display: none;
+}
+@media (max-width: 900px) {
+  .links a[data-docs] {
+    display: none;
+  }
+  .menu a.docsItem {
+    display: grid;
+  }
+}
+.menuLang {
+  display: none;
+  justify-items: start;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font: inherit;
+  color: inherit;
+}
+.menuLang:hover {
+  background: var(--bg-3);
+}
+.menuLang b {
+  font-weight: 600;
+}
+.menuLang span {
+  color: var(--muted);
+  font-size: 14px;
+}
 .me {
   flex: none;
   height: 44px;
@@ -187,6 +268,26 @@
   .links a:not([data-keep]) {
     display: none;
   }
+  .moreLabel,
+  .chev {
+    display: none;
+  }
+  .burger {
+    display: grid;
+  }
+  .moreBtn {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    color: var(--text);
+  }
+  .small {
+    display: grid;
+    gap: 2px;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
   .pill {
     padding-left: 16px;
   }
@@ -217,6 +318,16 @@
   .addTail {
     display: none;
   }
+  .lang {
+    display: none;
+  }
+  .menuLang {
+    display: grid;
+  }
+  .moreMenu {
+    max-height: calc(100svh - 110px);
+    overflow-y: auto;
+  }
   .me {
     padding: 0 12px 0 11px;
     font-size: 14px;
@@ -230,4 +341,24 @@
 .links {
   min-width: 0;
   overflow: hidden;
+}
+@media (max-width: 380px) {
+  .meDot {
+    display: none;
+  }
+  .me {
+    padding: 0 11px;
+  }
+  .moreBtn {
+    width: 40px;
+  }
+  .theme {
+    width: 36px;
+  }
+}
+@media (max-width: 340px) {
+  .brand {
+    font-size: 0;
+    gap: 0;
+  }
 }
