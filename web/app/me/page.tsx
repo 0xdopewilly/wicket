@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site.ts";
 import { Dashboard } from "@/components/me/Dashboard.tsx";
 import { Footer } from "@/components/Footer.tsx";
 import { T } from "@/lib/i18n.tsx";
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: "My Wicket · Wicket",
   description: "Everything your Binance Agent ID has on Wicket: your seats, your API keys and your Founding Human badge, read live from BNB Chain.",
   openGraph: {
+    images: [OG_IMAGE],
     title: "My Wicket",
     description: "Your seats, API keys and Founding Human badge, read live from BNB Chain.",
     url: "https://getwicket.vercel.app/me",

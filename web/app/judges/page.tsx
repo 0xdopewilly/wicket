@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { makeChain } from "@/lib/wicket/chain.ts";
-import { SITE, short } from "@/lib/site.ts";
+import { SITE, short, OG_IMAGE } from "@/lib/site.ts";
 import { Footer } from "@/components/Footer.tsx";
 import { T } from "@/lib/i18n.tsx";
 import s from "./judges.module.css";
@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   description:
     "Wicket for the Binance Wallet × BNB Chain Agent ID Hackathon: how Agent ID sits at the core, what's live, how to try it in two minutes, and the on-chain proof.",
   openGraph: {
+    images: [OG_IMAGE],
     title: "Wicket · For the judges",
     description: "One account per human, proven by Binance Agent ID on BNB Chain. The criteria, the evidence and the live numbers on one page.",
     url: "https://getwicket.vercel.app/judges",

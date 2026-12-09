@@ -64,24 +64,10 @@ export function Nav() {
           Wicket
         </Link>
         <div className={s.links}>
-          <Link href="/#how">{t("How it works", "工作原理")}</Link>
-          <Link href="/start">{t("Start", "上手")}</Link>
-          <Link href="/lists" data-keep="" data-roomier="">
-            {t("Lists", "名单")}
-          </Link>
-          <Link href="/keys" data-keep="" data-roomy="">
-            {t("Keys", "密钥")}
-          </Link>
-          <Link href="/#builders">{t("Builders", "开发者")}</Link>
-          <Link href="/me" data-keep="">
-            {t("My Wicket", "我的 Wicket")}
-          </Link>
-          <Link href="/docs" data-keep="" data-docs="">
-            {t("Docs", "文档")}
-          </Link>
-          <a href={SITE.github} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
+          <Link href="/lists">{t("Lists", "名单")}</Link>
+          <Link href="/keys">{t("Keys", "密钥")}</Link>
+          <Link href="/humans">{t("Humans", "真人")}</Link>
+          <Link href="/docs">{t("Docs", "文档")}</Link>
         </div>
         <button
           className={s.lang}
@@ -98,6 +84,10 @@ export function Nav() {
         >
           <span className={s.sun} data-on={theme === "light" || undefined} />
         </button>
+        <Link href="/me" className={s.me}>
+          <span className={s.meDot} aria-hidden />
+          {t("My Wicket", "我的 Wicket")}
+        </Link>
         <div className={s.add}>
           <button className={s.addBtn} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
             {t("Add", "添加")}

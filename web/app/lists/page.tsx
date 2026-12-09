@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site.ts";
 import { CreateList } from "@/components/lists/CreateList.tsx";
 import { Ribbon } from "@/components/home/Ribbon.tsx";
 import { Footer } from "@/components/Footer.tsx";
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   description:
     "Giveaways on X, WhatsApp communities, allowlists: make a list, share the link, and each person's agent takes one seat with their Binance Agent ID. Winners drawn from a block hash.",
   openGraph: {
+    images: [OG_IMAGE],
     title: "Wicket Lists · One entry per human, anywhere",
     description: "Make a list, share the link. One entry per Binance Agent ID, checked on BNB Chain. A draw nobody can rig.",
     url: "https://getwicket.vercel.app/lists",

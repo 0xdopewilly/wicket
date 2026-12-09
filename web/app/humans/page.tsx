@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MintCard } from "@/components/humans/MintCard.tsx";
 import { Snippet } from "@/components/keys/Snippet.tsx";
 import { Footer } from "@/components/Footer.tsx";
-import { SITE, short } from "@/lib/site.ts";
+import { SITE, short, OG_IMAGE } from "@/lib/site.ts";
 import { FOUNDING_HUMANS, GATED_SNIPPET, MINT_CALLDATA, MINT_PROMPT, previewSvg, readHumans, svgDataUri, type Human } from "@/lib/wicket/humans.ts";
 import { T } from "@/lib/i18n.tsx";
 import s from "./humans.module.css";
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   description:
     "A soulbound badge for the people on the Wicket founding list, one per human, gated on BNB Chain by the Wicket contract. And WicketGated: humans-only for any contract in one line.",
   openGraph: {
+    images: [OG_IMAGE],
     title: "Wicket Founding Humans",
     description: "One soulbound badge per human, gated on-chain by Wicket. Make any contract humans-only in one line.",
     url: "https://getwicket.vercel.app/humans",

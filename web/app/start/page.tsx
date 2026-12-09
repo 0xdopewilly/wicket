@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Start } from "@/components/start/Start.tsx";
 import { Footer } from "@/components/Footer.tsx";
-import { SITE, short } from "@/lib/site.ts";
+import { SITE, short, OG_IMAGE } from "@/lib/site.ts";
 import { T } from "@/lib/i18n.tsx";
 import s from "./start.module.css";
 
@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   description:
     "From Binance Agent ID to your first Wicket entry: claim the ID, pick your agent, turn on Developer Mode, add a little BNB. About five minutes, once.",
   openGraph: {
+    images: [OG_IMAGE],
     title: "Get on a Wicket list in four steps",
     description: "Claim your Binance Agent ID, pick your agent, turn on Developer Mode, add a little BNB. Then every list is one paste.",
     url: "https://getwicket.vercel.app/start",

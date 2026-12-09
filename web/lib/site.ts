@@ -22,3 +22,6 @@ export const SITE = {
 } as const;
 
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+/** The link-preview card (app/opengraph-image.png), for pages that set their own openGraph block. */
+export const OG_IMAGE = { url: "/opengraph-image.png", width: 1200, height: 630, alt: "Wicket: one per human, proven by Binance Agent ID." };

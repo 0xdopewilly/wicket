@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/site.ts";
 import { KeyMaker } from "@/components/keys/KeyMaker.tsx";
 import { Snippet } from "@/components/keys/Snippet.tsx";
 import { Ribbon } from "@/components/home/Ribbon.tsx";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
   description:
     "Free tiers, trials and faucets get farmed with endless keys. A Wicket key only works while its owner's agent holds a seat for it with a Binance Agent ID: one key per human per API, checked with one free read on BNB Chain.",
   openGraph: {
+    images: [OG_IMAGE],
     title: "Wicket Keys · One API key per human",
     description: "One key per human per API, even for AI agents. Any API checks a key with one free read on BNB Chain. No sign-up, no database.",
     url: "https://getwicket.vercel.app/keys",
