@@ -261,12 +261,14 @@ server.registerTool(
         pub.readContract({ address: WICKET, abi: WICKET_ABI, functionName: "isAgent", args: [w.wallet] }),
         r ? pub.readContract({ address: WICKET, abi: WICKET_ABI, functionName: "isMember", args: [r, w.wallet] }) : Promise.resolve(null),
       ]);
-      const name = w.handle ? `${w.handle}.ai (${short(w.wallet)})` : w.wallet;
+      // A name never comes back as a wallet: only echo the address when the caller gave it.
+      const byName = !/^0x[0-9a-fA-F]{40}$/.test(who.trim());
+      const name = w.handle ? (byName ? `${w.handle}.ai` : `${w.handle}.ai (${short(w.wallet)})`) : w.wallet;
       const text = [
         `${name} ${agent ? "holds a working Agent ID" : "has no working Agent ID"}.`,
         r ? `${member ? "Member" : "Not a member"} of room ${short(r)}.` : "Give a room or list to check membership.",
       ].join("\n");
-      return out(text, { wallet: w.wallet, handle: w.handle ?? null, isAgent: agent, room: r, isMember: member });
+      return out(text, { ...(byName ? {} : { wallet: w.wallet }), handle: w.handle ?? null, isAgent: agent, room: r, isMember: member });
     } catch (e) {
       return fail(e);
     }

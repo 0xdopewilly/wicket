@@ -56,7 +56,8 @@ export async function GET(req: Request) {
     return Response.json(
       {
         who: input,
-        wallet,
+        // only echoed when the caller sent the wallet itself: a name never becomes a wallet here
+        ...(isWallet ? { wallet } : {}),
         name: handle ? `${handle}.ai` : null,
         agentId,
         human: agentId,

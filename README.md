@@ -260,7 +260,7 @@ seats it holds. It allows 30 calls a minute **per human**, whichever key they us
 
 ```bash
 curl -H "Authorization: Bearer wk_human-check_<32 hex>" "https://getwicket.vercel.app/api/human?who=ikwuoz.ai"
-# {"who":"ikwuoz.ai","wallet":"0x97Ec…20DF","name":"ikwuoz.ai","agentId":true,"human":true,
+# {"who":"ikwuoz.ai","name":"ikwuoz.ai","agentId":true,"human":true,
 #  "wicket":{"everSeated":true,"seatsNow":1},"caller":{"name":"dopewilly.ai","callsLeftThisMinute":29}, ...}
 ```
 
@@ -426,8 +426,11 @@ All on https://getwicket.vercel.app, no auth unless noted.
   Wicket's bot doesn't store or show that link anywhere; run your own bot if that matters to you.
 - **Nothing is stored.** The bot recomputes tags from ids and reads seats from the chain; the Telegram activity
   cache only remembers "checked recently". Lists, keys and badges have no database either.
-- **Not a lookup tool for chats.** Wicket never shows a chat member's wallet or `.ai` name to anyone else. Lists
-  are public by design and show each entrant's Agent ID name.
+- **Never a name-to-wallet lookup.** Type someone's `.ai` name anywhere on Wicket (My Wicket's public view, the
+  setup check, "Can I mint?", list and key checks, the Human Check API, the MCP server) and the answer never
+  includes their wallet address or balance; the address only comes back if you typed the address yourself. Seats
+  and key details are shown only to the signed-in owner. Wicket never shows a chat member's wallet or `.ai` name to
+  anyone else. Lists are public by design and show each entrant's Agent ID name.
 - **Strangers can't steer your agent.** Every prompt Wicket hands an agent is fixed text plus the contract address
   and calldata. It never includes words written by a list's creator or an API.
 - **Discord role safety:** Wicket creates **Wicket Verified** with no permissions, and refuses to hand out that

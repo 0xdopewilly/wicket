@@ -3,6 +3,7 @@ import { cleanService, keyRoom } from "@/lib/wicket/keys.ts";
 import { ipOf, keyFail, noStore } from "@/lib/wicket/keys-env.ts";
 import { listsEnv, tooSoon } from "@/lib/wicket/lists-env.ts";
 import { asLang, preflightCore } from "@/lib/wicket/seat.ts";
+import { withoutWallet } from "@/lib/wicket/privacy.ts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
   if (tooSoon(last, ipOf(req), 1_000)) return keyFail(429, "One check at a time. Try again in a second.", "slow-down");
   try {
     const out = await preflightCore(keyRoom(service), body.pass.toLowerCase() as `0x${string}`, who, listsEnv().chain, "key", asLang(body?.lang));
-    return Response.json(out, { headers: noStore });
+    return Response.json(withoutWallet(who, out), { headers: noStore });
   } catch (e) {
     console.error("key preflight", e instanceof Error ? e.message : e);
     return keyFail(503, "BNB Chain didn't answer just now. Try again.", "unavailable");

@@ -332,7 +332,7 @@ export async function preflightCore(
       key: "resolve",
       ok: true,
       label: L(`Found ${handle}.ai`, `找到 ${handle}.ai`),
-      detail: L(`The name points to wallet ${short(wallet)}.`, `该名称指向钱包 ${short(wallet)}。`),
+      detail: L("The name is registered on BNB Chain.", "该名称已在 BNB Chain 上注册。"),
     });
   } else {
     wallet = who.wallet;
@@ -429,15 +429,15 @@ export async function preflightCore(
           key: "gas",
           ok: true,
           label: L("Enough BNB for gas", "BNB 足够支付 Gas 费"),
-          detail: L(`Sending costs about ${costBnb} BNB; this wallet has ${balanceBnb} BNB.`, `发送约需 ${costBnb} BNB，这个钱包有 ${balanceBnb} BNB。`),
+          detail: L(`Sending costs about ${costBnb} BNB, and this wallet has enough.`, `发送约需 ${costBnb} BNB，这个钱包余额足够。`),
         }
       : {
           key: "gas",
           ok: false,
           label: L("Not enough BNB for gas", "BNB 不足以支付 Gas 费"),
           detail: L(
-            `Sending costs about ${costBnb} BNB and this wallet has ${balanceBnb} BNB. Add a little BNB on BNB Chain to this wallet first.`,
-            `发送约需 ${costBnb} BNB，这个钱包只有 ${balanceBnb} BNB。请先往这个钱包转入少量 BNB（BNB Chain）。`,
+            `Sending costs about ${costBnb} BNB, more than this wallet holds. Add a little BNB on BNB Chain to this wallet first.`,
+            `发送约需 ${costBnb} BNB，超过这个钱包的余额。请先往这个钱包转入少量 BNB（BNB Chain）。`,
           ),
         },
   );

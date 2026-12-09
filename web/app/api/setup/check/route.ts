@@ -3,6 +3,7 @@ import { keccak256, toHex } from "viem";
 import { packPass } from "@/lib/wicket/lists.ts";
 import { listFail, listsEnv, tooSoon } from "@/lib/wicket/lists-env.ts";
 import { asLang, preflightCore } from "@/lib/wicket/seat.ts";
+import { withoutWallet } from "@/lib/wicket/privacy.ts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
   try {
     const room = keccak256(toHex(`wicket:setup-check:${toHex(randomBytes(16))}`));
     const out = await preflightCore(room, packPass(undefined), who, listsEnv().chain, "setup", asLang(body?.lang));
-    return Response.json(out, { headers: { "cache-control": "no-store" } });
+    return Response.json(withoutWallet(who, out), { headers: { "cache-control": "no-store" } });
   } catch (e) {
     console.error("setup check", e instanceof Error ? e.message : e);
     return listFail(503, "BNB Chain didn't answer just now. Try again.", "unavailable");

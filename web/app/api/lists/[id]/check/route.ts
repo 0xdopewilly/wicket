@@ -1,6 +1,7 @@
 import { packPass, readList } from "@/lib/wicket/lists.ts";
 import { asPass, listFail, listsEnv, tooSoon } from "@/lib/wicket/lists-env.ts";
 import { asLang, preflightCore } from "@/lib/wicket/seat.ts";
+import { withoutWallet } from "@/lib/wicket/privacy.ts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (tooSoon(last, `${ip}:${id}`, 1_000)) return listFail(429, "One check at a time. Try again in a second.", "slow-down");
   try {
     const out = await preflightCore(meta.room, given ?? packPass(undefined), who, listsEnv().chain, "list", asLang(body?.lang));
-    return Response.json(out, { headers: { "cache-control": "no-store" } });
+    return Response.json(withoutWallet(who, out), { headers: { "cache-control": "no-store" } });
   } catch (e) {
     console.error("list preflight", e instanceof Error ? e.message : e);
     return listFail(503, "BNB Chain didn't answer just now. Try again.", "unavailable");

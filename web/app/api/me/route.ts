@@ -2,6 +2,7 @@ import { publicView, readMe, resolveWho } from "@/lib/wicket/me.ts";
 import { readSession } from "@/lib/wicket/session.ts";
 import { ipOf, keyFail, noStore } from "@/lib/wicket/keys-env.ts";
 import { tooSoon } from "@/lib/wicket/lists-env.ts";
+import { typedName } from "@/lib/wicket/privacy.ts";
 
 // GET /api/me?who=<name.ai | wallet>[&services=a,b] -> everything that holder has on Wicket, from
 // BNB Chain. Public data only; nothing is stored.
@@ -28,7 +29,9 @@ export async function GET(req: Request) {
     const me = await readMe(r.wallet, services);
     // Seats and key detail only for the signed-in owner; everyone else gets the public summary.
     const owner = !!session && session.toLowerCase() === r.wallet.toLowerCase();
-    return Response.json({ ...(owner ? me : publicView(me)), owner, signedIn: session }, { headers: noStore });
+    // A name typed by someone else never comes back as a wallet address.
+    const view = owner ? me : typedName(who) ? { ...publicView(me), wallet: "" } : publicView(me);
+    return Response.json({ ...view, owner, signedIn: session }, { headers: noStore });
   } catch (e) {
     console.error("me", e instanceof Error ? e.message : e);
     return keyFail(503, "BNB Chain didn't answer in time. Try again in a moment.", "chain-down");

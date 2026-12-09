@@ -170,10 +170,12 @@ export function Dashboard() {
           </span>
           <div>
             <h2 className={s.name}>{me.name ?? short(me.wallet)}</h2>
-            <p className={s.wallet}>
-              <a href={`${SCAN}/address/${me.wallet}`} target="_blank" rel="noreferrer">
-                {short(me.wallet)} ↗
-              </a>
+<p className={s.wallet}>
+              {me.wallet ? (
+                <a href={`${SCAN}/address/${me.wallet}`} target="_blank" rel="noreferrer">
+                  {short(me.wallet)} ↗
+                </a>
+              ) : null}
               <span className={s.pill} data-ok={me.agentId || undefined}>
                 {me.agentId ? t("Agent ID valid", "Agent ID 有效") : t("No valid Agent ID", "没有有效的 Agent ID")}
               </span>
@@ -184,7 +186,7 @@ export function Dashboard() {
           </div>
         </div>
         <div className={s.whoBtns}>
-          <button className="btn btn-line" onClick={() => void load(me.wallet)} disabled={busy}>
+          <button className="btn btn-line" onClick={() => void load(me.wallet || me.name || "")} disabled={busy}>
             {busy ? t("Refreshing…", "刷新中…") : t("Refresh", "刷新")}
           </button>
           {session ? (
