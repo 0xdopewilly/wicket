@@ -30,7 +30,10 @@ const TX = {
   deploy: "0x871cad805c3793f042ba6677ae7e80ba21c9cc4ce0db2a5f1d6cb1bf2039e547",
   seat: "0x37596d6476cc044f45cfe219f41d8d156a36a5407c8dcab808f29e3e1cad07e4",
   list: "0x23cf631df0f68af085c48cc71ad05ca7ada252a280c6e67ffbc3bdd5273f5660",
+  mint: "0x75a902494ea330c403e50a7e2340399182e4fe0a7523adda8d3b0ac545ab6043",
+  key: "0x4dbf94ddbabcd315be2ba0de27364fb6161833dc41284a919d9d9ed2429695fc",
 };
+const FOUNDING = "0x49E44797e98433632f823ADA6C5d0b2805F99Ece";
 const tx = (h: string) => `https://bscscan.com/tx/${h}`;
 
 type B = { en: string; zh: string };
@@ -79,8 +82,8 @@ const CRITERIA: { w: number; name: B; claim: B; ev: Ev[] }[] = [
       },
       {
         t: b(
-          "Agent ID names everywhere: name.ai resolves to a wallet in the preflight, and every list entry shows the holder's .ai name from the registry.",
-          "处处使用 Agent ID 名称：预检时 name.ai 会解析为钱包，名单上的每条报名都显示持有人在注册表中的 .ai 名称。",
+          "Agent ID names everywhere: type name.ai and the preflight checks that Agent ID without ever showing its wallet, and every list entry shows the holder's .ai name from the registry.",
+          "处处使用 Agent ID 名称：输入 name.ai 即可预检该 Agent ID，且从不显示其钱包地址；名单上的每条报名都显示持有人在注册表中的 .ai 名称。",
         ),
         href: `/l/${SITE.foundingList}`,
         label: b("Founding list", "创始名单"),
@@ -482,6 +485,15 @@ export default async function JudgesPage() {
           />
           <Row k={<T en="First seat (Telegram)" zh="首个席位（Telegram）" />} v={short(TX.seat)} href={tx(TX.seat)} note="dopewilly.ai" />
           <Row k={<T en="First list entry" zh="首条名单报名" />} v={short(TX.list)} href={tx(TX.list)} note={<T en="Founding list" zh="创始名单" />} />
+          <Row
+            k={<T en="Founding Humans contract" zh="Founding Humans 合约" />}
+            v={short(FOUNDING)}
+            href={`https://bscscan.com/address/${FOUNDING}#code`}
+            note={<T en="Verified on BscScan" zh="已在 BscScan 验证" />}
+          />
+          <Row k={<T en="Founding Human #1 minted" zh="铸造 Founding Human #1" />} v={short(TX.mint)} href={tx(TX.mint)} note="dopewilly.ai" />
+          <Row k={<T en="First live API key" zh="首把生效的 API 密钥" />} v={short(TX.key)} href={tx(TX.key)} note="Human Check API" />
+          <Row k={<T en="Judging map (JSON)" zh="评审对照（JSON）" />} v="/judges.json" href="/judges.json" />
           <Row k={<T en="Live state" zh="实时状态" />} v="/state.json · /log.json" href="/state.json" />
           <Row k={<T en="Source" zh="源代码" />} v="github.com/0xdopewilly/wicket" href={SITE.github} note="MIT" />
         </dl>
