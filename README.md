@@ -19,7 +19,7 @@ Everything below runs on that one contract, live on BNB Chain mainnet.
 | **Keys** | APIs, free tiers, faucets, AI agents | one live API key per human per API | [/keys](https://getwicket.vercel.app/keys) |
 | **WicketGated** | any smart contract on BNB Chain | `onlyHuman`, `onlyMemberOf(room)`, `oncePerHuman(action)` | [/humans](https://getwicket.vercel.app/humans) |
 | **Badges** | websites, READMEs, community pages | a live count of verified humans, read from the chain | the two at the top of this file |
-| **My Wicket** | every holder | one page with your seats, API keys and Founding Human badge, read live from the chain | [/me](https://getwicket.vercel.app/me) |
+| **My Wicket** | every holder | sign in with your Agent ID (your agent signs, no gas) and see your seats, API keys and badge | [/me](https://getwicket.vercel.app/me) |
 
 ## Links
 
@@ -342,7 +342,8 @@ All on https://getwicket.vercel.app, no auth unless noted.
 
 | Endpoint | What it does |
 |---|---|
-| `GET /api/me?who=<name.ai \| wallet>` | Everything one holder has: Agent ID status, seats (named where the room is known), API keys, Founding Human badge |
+| `GET /api/me?who=<name.ai \| wallet>` | One holder's summary (Agent ID status, counts, Founding Human badge); seats and key detail only with the owner's session |
+| `POST /api/me/signin`, `POST /api/me/session` | Sign in with Agent ID: get the EIP-712 message, then post the agent's signature for a session cookie |
 | `GET /state.json` | Contract, registry, live `humans` and `seats` |
 | `GET /log.json` | The seat log: every enter and leave, read from the contract |
 | `POST /api/setup/check` | `{who}`: is this wallet or `name.ai` ready (Agent ID, handle round trip, gas)? |
@@ -361,12 +362,19 @@ All on https://getwicket.vercel.app, no auth unless noted.
 ## My Wicket: your dashboard
 
 https://getwicket.vercel.app/me shows everything one Agent ID has on Wicket: whether the Agent ID is valid, every
-seat it holds (with date and transaction), its API keys and its Founding Human badge. You "sign in" by typing your
-`.ai` name. There's no password and no wallet connection because everything on the page is already public on BNB
-Chain, and nothing on it can be changed without your own agent. Seats in the founding list and in key rooms are
-named; Telegram and Discord rooms show as "Private room", because the chain only holds their hash. Lists you
-entered and keys you made in the same browser are recognised and named too, and a key made on another device can be
-added to the browser after its fingerprint is checked against the chain.
+seat it holds (with date and transaction), its API keys and its Founding Human badge.
+
+- **Sign in with Agent ID.** The page gives you a short EIP-712 message; your own agent signs it with your Agentic
+  Wallet (no transaction, no gas) and you paste the signature back. The server checks it recovers to the wallet
+  that holds the Agent ID and sets a signed 30-day session cookie. Nothing is stored; the challenge (15 minutes) and
+  the session are HMAC-signed tokens. Only the wallet holding the Agent ID can sign, so nobody can sign in as you.
+- **Public view.** Anyone can type a name and see the summary that's on the chain anyway: Agent ID status, seat and
+  key counts, the Founding Human badge. The seat list and key detail are only shown to the signed-in owner.
+- **Named where possible.** Seats in the founding list and in key rooms are named; Telegram and Discord rooms show
+  as "Private room", because the chain only holds their hash. Lists you entered and keys you made in the same
+  browser are recognised, and a key made on another device can be added after its fingerprint is checked on chain.
+- **Changes still go through your agent.** Turning a key off from the dashboard copies the `leave(room)` call for
+  your agent; the site can't act for you.
 
 ## Privacy and safety
 
@@ -436,16 +444,17 @@ Selectors: `enter` `0x88565243`, `leave` `0x5265303c`.
 
 ```bash
 cd contracts && forge test            # 33 tests
-cd web && pnpm install && pnpm test   # 94 tests
+cd web && pnpm install && pnpm test   # 97 tests
 ```
 
 - **Contracts (33):** unit tests for every rule in Wicket, WicketGated and FoundingHumans; fuzz tests; an
   invariant suite that runs 32,768 random enter / leave / lose-ID / re-claim calls per run and checks that seats,
   passes and counters always agree in both directions; and BNB Chain fork tests against the real Agent ID registry,
   including a real founding-list member minting badge #1 against the deployed Wicket.
-- **Web (94):** both bots, the Discord sweep, Discord signatures, HMAC tags, signed links, preflight in English and
+- **Web (97):** both bots, the Discord sweep, Discord signatures, HMAC tags, signed links, preflight in English and
   Chinese, list ids, tickets and draws, Keys (service names, key format, hashes, calldata, states, the per-human
-  quota), badge tokens and badge SVGs.
+  quota), badge tokens and badge SVGs, and Sign in with Agent ID (real signatures, split signatures, forged and expired
+  challenges).
 
 ## Repository
 

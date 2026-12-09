@@ -190,8 +190,8 @@ const CRITERIA: { w: number; name: B; claim: B; ev: Ev[] }[] = [
       },
       {
         t: b(
-          "33 Foundry tests (unit, fuzz, invariant and BNB Chain fork tests against the real registry and founding list) and 94 web tests. MIT licensed.",
-          "33 个 Foundry 测试（单元、模糊、不变量，以及针对真实注册表和创始名单的 BNB Chain 分叉测试）和 94 个 Web 测试。MIT 开源许可。",
+          "33 Foundry tests (unit, fuzz, invariant and BNB Chain fork tests against the real registry and founding list) and 97 web tests. MIT licensed.",
+          "33 个 Foundry 测试（单元、模糊、不变量，以及针对真实注册表和创始名单的 BNB Chain 分叉测试）和 97 个 Web 测试。MIT 开源许可。",
         ),
         href: SITE.github,
         label: b("GitHub", "GitHub"),

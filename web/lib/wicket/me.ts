@@ -207,3 +207,18 @@ export async function readMe(wallet: `0x${string}`, extraServices: string[] = []
     partial: seatList.partial,
   };
 }
+
+/** Name and Agent ID status for one wallet (for sign-in). */
+export async function identity(wallet: `0x${string}`): Promise<{ name: string | null; agentId: boolean }> {
+  const c = bnb();
+  const [handle, agentId] = await Promise.all([
+    c.readContract({ address: REGISTRY, abi: REG_ABI, functionName: "handleOf", args: [wallet] }).catch(() => ""),
+    c.readContract({ address: WICKET, abi: WICKET_ABI, functionName: "isAgent", args: [wallet] }),
+  ]);
+  return { name: handle ? `${handle}.ai` : null, agentId };
+}
+
+/** What anyone may see for a holder who isn't signed in as them: the summary, no seat or key detail. */
+export function publicView(me: Me): Me {
+  return { ...me, keys: me.keys.map((k) => ({ ...k, pass: k.pass ? ("0x" as Hex) : null })), seats: [] };
+}
