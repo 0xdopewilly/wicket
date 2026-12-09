@@ -1,7 +1,7 @@
 {
   "name": "wicket-mcp",
   "mcpName": "io.github.0xdopewilly/wicket-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP tools for AI agents using Wicket: one account per human, proven by Binance Agent ID on BNB Chain. Check an Agent ID, make and read one-per-human lists, get the call that enters one, read verify links and on-chain membership.",
   "type": "module",
   "bin": {

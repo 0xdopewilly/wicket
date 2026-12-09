@@ -20,7 +20,7 @@ const RPC = process.env.WICKET_RPC || "https://bsc-rpc.publicnode.com";
 const WICKET = "0xf455725efd0DfcD4FbBf97CD756850e2168E4A10";
 const REGISTRY = "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F";
 const BSCSCAN = "https://bscscan.com";
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 
 const WICKET_ABI = [
   { type: "function", name: "isMember", stateMutability: "view", inputs: [{ name: "room", type: "bytes32" }, { name: "who", type: "address" }], outputs: [{ type: "bool" }] },
