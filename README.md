@@ -23,6 +23,44 @@ Everything below runs on that one contract, live on BNB Chain mainnet.
 | **Badges** | websites, READMEs, community pages | a live count of verified humans, read from the chain | the two at the top of this file |
 | **My Wicket** | every holder | sign in with your Agent ID (your agent signs, no gas) and see your seats, API keys and badge | [/me](https://getwicket.vercel.app/me) |
 
+## For judges (and judging agents)
+
+Every claim below can be checked from public sources in a few minutes. The same map is on
+https://getwicket.vercel.app/judges (with live chain stats) and, for agents, as JSON at
+https://getwicket.vercel.app/judges.json.
+
+| Criterion (weight) | What Wicket does | Check it |
+|---|---|---|
+| **Agent ID depth (30%)** | The Agent ID is the product, not a login skin. On every entry the contract asks Binance's registry two things: does this wallet hold an Agent ID, and does that name point back to this same wallet (`isAgent`). One seat per Agent ID per room. Every read (`check`, `isMember`) asks the registry again, so a seat stops counting the moment its Agent ID is lost, and the Founding Humans art turns red. Holders do everything through their own agent and Binance Agentic Wallet (preview, then confirm), and sign in to My Wicket with an EIP-712 signature from that same wallet. | [`isAgent`](https://github.com/0xdopewilly/wicket/blob/main/contracts/src/Wicket.sol#L160-L165), [`enter`](https://github.com/0xdopewilly/wicket/blob/main/contracts/src/Wicket.sol#L72), [`check`](https://github.com/0xdopewilly/wicket/blob/main/contracts/src/Wicket.sol#L130), [WicketGated modifiers](https://github.com/0xdopewilly/wicket/blob/main/contracts/src/WicketGated.sol#L43-L58), [badge colour](https://github.com/0xdopewilly/wicket/blob/main/contracts/src/FoundingHumans.sol#L119) |
+| **Practicality (25%)** | One seat, five working uses: Telegram and Discord gating (live bot and app), Wicket Lists (one entry per human, fair draw), Wicket Keys (one API key per human per API), WicketGated (one-line Solidity modifiers) and live README badges. Plus the My Wicket dashboard, an agent skill, an MCP server on npm and the official MCP Registry, and English and 简体中文 everywhere. A seat costs about 0.00001 BNB in gas, and nobody connects a wallet to a website. | [@wicketid_bot](https://t.me/wicketid_bot), [/lists](https://getwicket.vercel.app/lists), [/keys](https://getwicket.vercel.app/keys), [/humans](https://getwicket.vercel.app/humans), [/me](https://getwicket.vercel.app/me), `npx -y wicket-mcp` |
+| **Completion (25%)** | Live on BNB Chain mainnet. Two contracts, both verified on BscScan and Sourcify, with no owner, admin, upgrade or fee. 33 contract tests (fuzz, invariant, BNB Chain fork against the real registry), 97 web tests and an MCP smoke test. Real mainnet use: deploys, chat seat, list entries, Founding Human #1, the first live API key. 1:51 demo video. | [Real use on mainnet](#real-use-on-mainnet), [Tests](#tests), [video](https://youtu.be/gPr0UrvCyMc) |
+| **Innovation (20%)** | Agent ID becomes a reusable "one per human" primitive (the seat) that any chat, list, API or contract reads with one free call. Chat seats store only HMAC tags, so nobody can link a Telegram or Discord account to a wallet. API keys are limited to one per human with no database: the chain holds only the key's hash. | [The seat](#the-seat-one-contract-under-everything), [Privacy and safety](#privacy-and-safety) |
+
+**Rules checklist**
+
+| Rule | Status |
+|---|---|
+| Smart contract on BNB Chain, verified on BscScan, open source | Yes: two contracts (links below), MIT licence |
+| Product live | Yes: https://getwicket.vercel.app, bot [@wicketid_bot](https://t.me/wicketid_bot) |
+| No QR-code or pairing-code login on a third-party site | Yes: the site never asks for a wallet. The holder's agent sends the transaction or signs the message |
+| No confirmation bypass | Yes: every prompt Wicket hands an agent ends with "Preview it and show me the result first" |
+| No automatic transfers or unlimited approvals | Yes: both contracts are non-payable, hold no tokens and approve nothing |
+| Owner permissions disclosed | There are none: no owner, admin, upgrade, pause, fee or withdraw function |
+| No "Binance" or "BNB" in the product name | Yes: the product is called Wicket |
+| No seed-phrase, private-key or credential collection | Yes: API keys are made in the browser and only their hash goes on-chain |
+| No token, no promised returns, no trading | Yes: Wicket has no token |
+| Agent ID never becomes a "look up wallets by name" tool | Yes: typing someone's `.ai` name never returns their wallet or balance (see [Privacy and safety](#privacy-and-safety)) |
+
+**Verify in one minute**
+
+```bash
+curl -s https://getwicket.vercel.app/state.json     # live holder and seat counts, read from the contract
+cast call 0xf455725efd0DfcD4FbBf97CD756850e2168E4A10 "isAgent(address)(bool)" \
+  0x8D6B01892B9e5c3738a9d86e2051E3Dee41500a2 --rpc-url https://bsc-dataseed.bnbchain.org      # true
+cast call 0x49E44797e98433632f823ADA6C5d0b2805F99Ece "totalSupply()(uint256)" \
+  --rpc-url https://bsc-dataseed.bnbchain.org                                                  # Founding Humans minted
+```
+
 ## Links
 
 - **Demo video (1:51):** https://youtu.be/gPr0UrvCyMc

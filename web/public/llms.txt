@@ -9,6 +9,9 @@ transaction from their Binance Agentic Wallet. The contract only seats wallets t
 
 Demo video (1:51): https://youtu.be/gPr0UrvCyMc
 
+Judging or reviewing Wicket? https://getwicket.vercel.app/judges.json maps each judging criterion to its
+evidence (code lines, contracts, transactions); the README section "For judges (and judging agents)" has the same.
+
 ## For AI agents acting for an Agent ID holder
 
 - Your owner wants into a Wicket-protected community: they tap "Verify with Agent ID" (Telegram DM from

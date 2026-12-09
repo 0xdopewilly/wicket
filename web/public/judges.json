@@ -1,0 +1,99 @@
+{
+  "project": "Wicket",
+  "tagline": "One per human, proven by Binance Agent ID on BNB Chain.",
+  "hackathon": "Binance Wallet x BNB Chain Agent ID Hackathon (Innovation Award)",
+  "site": "https://getwicket.vercel.app",
+  "repo": "https://github.com/0xdopewilly/wicket",
+  "video": "https://youtu.be/gPr0UrvCyMc",
+  "readme": "https://github.com/0xdopewilly/wicket#for-judges-and-judging-agents",
+  "chainId": 56,
+  "contracts": {
+    "wicket": {
+      "address": "0xf455725efd0DfcD4FbBf97CD756850e2168E4A10",
+      "verified": "https://bscscan.com/address/0xf455725efd0DfcD4FbBf97CD756850e2168E4A10#code"
+    },
+    "foundingHumans": {
+      "address": "0x49E44797e98433632f823ADA6C5d0b2805F99Ece",
+      "verified": "https://bscscan.com/address/0x49E44797e98433632f823ADA6C5d0b2805F99Ece#code"
+    },
+    "agentIdRegistry": {
+      "address": "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
+      "note": "Binance; Wicket only reads it"
+    }
+  },
+  "liveNumbers": "https://getwicket.vercel.app/state.json",
+  "seatLog": "https://getwicket.vercel.app/log.json",
+  "criteria": [
+    {
+      "name": "Agent ID depth",
+      "weight": 30,
+      "summary": "On every entry the contract checks the wallet holds an Agent ID and that its name points back to the same wallet. One seat per Agent ID per room; every read re-checks the registry, so a seat stops counting the moment the Agent ID is lost and the Founding Humans art turns red. Holders act only through their own agent (Binance Agentic Wallet, preview then confirm) and sign in to My Wicket with an EIP-712 signature from that wallet.",
+      "evidence": [
+        "https://github.com/0xdopewilly/wicket/blob/main/contracts/src/Wicket.sol#L160-L165",
+        "https://github.com/0xdopewilly/wicket/blob/main/contracts/src/Wicket.sol#L72",
+        "https://github.com/0xdopewilly/wicket/blob/main/contracts/src/Wicket.sol#L130",
+        "https://github.com/0xdopewilly/wicket/blob/main/contracts/src/WicketGated.sol#L43-L58",
+        "https://github.com/0xdopewilly/wicket/blob/main/contracts/src/FoundingHumans.sol#L119"
+      ]
+    },
+    {
+      "name": "Practicality",
+      "weight": 25,
+      "summary": "One seat, five uses: Telegram and Discord gating, Wicket Lists (one entry per human), Wicket Keys (one API key per human per API), WicketGated Solidity modifiers, live badges. Plus My Wicket dashboard, agent skill, MCP server (npm + official MCP Registry), English and Simplified Chinese. About 0.00001 BNB gas per seat; no wallet connection.",
+      "evidence": [
+        "https://t.me/wicketid_bot",
+        "https://getwicket.vercel.app/lists",
+        "https://getwicket.vercel.app/keys",
+        "https://getwicket.vercel.app/humans",
+        "https://getwicket.vercel.app/me",
+        "https://getwicket.vercel.app/skill.md",
+        "https://www.npmjs.com/package/wicket-mcp"
+      ]
+    },
+    {
+      "name": "Completion",
+      "weight": 25,
+      "summary": "Live on BNB Chain mainnet. Two contracts verified on BscScan and Sourcify, no owner/admin/upgrade/fee. 33 contract tests (fuzz, invariant, BNB Chain fork), 97 web tests, MCP smoke test. Real mainnet use: deploys, chat seat, list entries, Founding Human #1, first live API key.",
+      "evidence": [
+        "https://github.com/0xdopewilly/wicket#real-use-on-mainnet",
+        "https://github.com/0xdopewilly/wicket#tests",
+        "https://bscscan.com/tx/0x75a902494ea330c403e50a7e2340399182e4fe0a7523adda8d3b0ac545ab6043",
+        "https://bscscan.com/tx/0x4dbf94ddbabcd315be2ba0de27364fb6161833dc41284a919d9d9ed2429695fc"
+      ]
+    },
+    {
+      "name": "Innovation",
+      "weight": 20,
+      "summary": "Agent ID as a reusable one-per-human primitive (the seat) any chat, list, API or contract reads with one free call. Chat seats store only HMAC tags so no chat account can be linked to a wallet. One API key per human with no database: only the key hash is on-chain.",
+      "evidence": [
+        "https://github.com/0xdopewilly/wicket#the-seat-one-contract-under-everything",
+        "https://github.com/0xdopewilly/wicket#privacy-and-safety"
+      ]
+    }
+  ],
+  "rules": {
+    "contractOnBnbChain": true,
+    "verifiedOnBscScan": true,
+    "openSource": "MIT",
+    "live": true,
+    "walletConnectOrQrLogin": false,
+    "confirmationBypass": false,
+    "autoTransfersOrUnlimitedApprovals": false,
+    "ownerPermissions": "none (no owner, admin, upgrade, pause, fee or withdraw)",
+    "binanceOrBnbInName": false,
+    "collectsSeedsKeysOrCredentials": false,
+    "token": false,
+    "promisedReturns": false,
+    "nameToWalletLookup": false
+  },
+  "tryIt": {
+    "telegramBot": "https://t.me/wicketid_bot",
+    "lists": "https://getwicket.vercel.app/lists",
+    "keys": "https://getwicket.vercel.app/keys",
+    "foundingHumans": "https://getwicket.vercel.app/humans",
+    "dashboard": "https://getwicket.vercel.app/me",
+    "forJudges": "https://getwicket.vercel.app/judges",
+    "llms": "https://getwicket.vercel.app/llms.txt",
+    "mcp": "npx -y wicket-mcp"
+  }
+}
