@@ -490,8 +490,8 @@ function KeyRow({ k, local }: { k: MeKey; local?: string }) {
     <li className={s.key}>
       <div className={s.keyTop}>
         <b>{k.service}</b>
-        <span className={s.pill} data-ok={state === "live" || undefined} data-off={state === "off" || undefined}>
-          {state === "live" ? t("Live", "已开启") : state === "other" ? t("Live (another key)", "已开启（另一把）") : t("Off", "未开启")}
+        <span className={s.pill} data-ok={state !== "off" || undefined} data-off={state === "off" || undefined}>
+          {state === "off" ? t("Off", "未开启") : t("Live", "已开启")}
         </span>
       </div>
       {k.pass && (
@@ -504,7 +504,10 @@ function KeyRow({ k, local }: { k: MeKey; local?: string }) {
           ? t("This key is saved in this browser.", "这把密钥保存在这个浏览器里。")
           : k.pass
             ? state === "other"
-              ? t("A different key is on for this API. The one saved here no longer works.", "这个 API 已开启另一把密钥，这里保存的那把已失效。")
+              ? t(
+                  "Your live key was made on another device. This browser has a different key saved that was never turned on. Paste your live key below to keep it here.",
+                  "你的有效密钥是在其他设备上生成的。这个浏览器里保存的是另一把从未开启的密钥。在下方粘贴你的有效密钥即可保存到这里。",
+                )
               : t("Made on another device. Paste it below to keep it here too.", "在其他设备上生成。可在下方粘贴，保存到这里。")
             : t("No key is on for this API.", "这个 API 还没有开启密钥。")}
       </p>

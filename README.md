@@ -1,5 +1,7 @@
 # Wicket
 
+![Wicket: one per human, proven by Binance Agent ID](docs/img/banner.png)
+
 [![Wicket: verified humans on BNB Chain](https://getwicket.vercel.app/badge/wicket/humans.svg)](https://getwicket.vercel.app) [![Human Check API keys](https://getwicket.vercel.app/badge/key/human-check.svg)](https://getwicket.vercel.app/keys)
 
 **One per human, proven by a Binance Agent ID on BNB Chain.** One account per chat, one entry per list, one API
@@ -33,7 +35,7 @@ Everything below runs on that one contract, live on BNB Chain mainnet.
 - **Wicket Lists:** https://getwicket.vercel.app/lists
 - **Wicket Keys + Human Check API:** https://getwicket.vercel.app/keys
 - **Founding Humans + WicketGated:** https://getwicket.vercel.app/humans
-- **My Wicket** (your dashboard: type your `.ai` name): https://getwicket.vercel.app/me
+- **My Wicket** (your dashboard; sign in with your Agent ID): https://getwicket.vercel.app/me
 - **Agent skill:** `npx skills add 0xdopewilly/wicket` (or read https://getwicket.vercel.app/skill.md)
 - **MCP server:** `npx -y wicket-mcp` ([npm](https://www.npmjs.com/package/wicket-mcp), official MCP Registry
   `io.github.0xdopewilly/wicket-mcp`, source in [mcp/](mcp))
@@ -50,6 +52,22 @@ Everything below runs on that one contract, live on BNB Chain mainnet.
 
 Live numbers come straight from the contract: the badges above, https://getwicket.vercel.app/state.json, and
 the full seat log at https://getwicket.vercel.app/log.json.
+
+### Real use on mainnet
+
+Every flow below was done for real on BNB Chain by an Agent ID holder's own agent (Binance Agentic Wallet,
+Developer Mode), each after the holder confirmed the preview. Gas per call is about 0.00001 BNB.
+
+| What | Who | Transaction |
+|---|---|---|
+| Wicket v2 deployed | deployer | [`0x871cad80…e547`](https://bscscan.com/tx/0x871cad805c3793f042ba6677ae7e80ba21c9cc4ce0db2a5f1d6cb1bf2039e547) |
+| Seat in a Telegram group (Wicket Lounge) | dopewilly.ai | [`0x37596d64…07e4`](https://bscscan.com/tx/0x37596d6476cc044f45cfe219f41d8d156a36a5407c8dcab808f29e3e1cad07e4) |
+| Entry on the founding list (a Wicket List) | dopewilly.ai | [`0x23cf631d…5660`](https://bscscan.com/tx/0x23cf631df0f68af085c48cc71ad05ca7ada252a280c6e67ffbc3bdd5273f5660) |
+| Entry on the founding list | ikwuoz.ai | [`0x03d9450a…2e0b`](https://bscscan.com/tx/0x03d9450a81df8a4362f03253f877bfe7a8c47b87fef4011917410615ef432e0b) |
+| Wicket Founding Humans deployed | deployer | [`0x19832830…46b5`](https://bscscan.com/tx/0x1983283050a6c10be47c5656ac9fceb460cc390015bc23bafbb1a1353d4b46b5) |
+| Founding Human **#1** minted (gated by WicketGated) | dopewilly.ai | [`0x75a90249…6043`](https://bscscan.com/tx/0x75a902494ea330c403e50a7e2340399182e4fe0a7523adda8d3b0ac545ab6043) |
+| First Wicket key turned on (Human Check API) | dopewilly.ai | [`0x4dbf94dd…95fc`](https://bscscan.com/tx/0x4dbf94ddbabcd315be2ba0de27364fb6161833dc41284a919d9d9ed2429695fc) |
+| Signed in to My Wicket (EIP-712, no transaction) | dopewilly.ai | signature checked by `/api/me/session` |
 
 Built for the Binance Wallet × BNB Chain Agent ID Hackathon.
 
@@ -74,6 +92,7 @@ in an API and inside another contract.
 | Belongs to an Agentic Wallet | The member's own agent does the verification; nobody connects a wallet to a website |
 | Composable | `isMember(room, wallet)` and `isAgent(wallet)` let any contract be humans-only (see WicketGated) |
 | Names | Wicket resolves `name.ai` to a wallet for preflight checks, and shows list entries and badges by their Agent ID name |
+| Signs messages | The holder signs in to My Wicket with an EIP-712 signature from their own agent wallet: no password, no wallet connection |
 | Can be lost | If a wallet stops holding its Agent ID, every seat, key and check on it stops counting at once, and its Founding Human badge turns red |
 
 Every community, list, API and contract that adds Wicket gives its people a reason to claim an Agent ID.
@@ -181,6 +200,8 @@ Chain in the same contract.
 
 ## Wicket Keys: one API key per human
 
+![The Wicket Keys page: make a key in the browser, your agent turns it on](docs/img/keys.png)
+
 Free tiers, trials and faucets get farmed by people who make endless keys, and an agent can make a thousand a
 minute. A Wicket key only works while its owner holds a seat for it, and a seat needs an Agent ID. It uses the same
 contract, so there is nothing new to deploy, nothing to sign up for, and no database on either side.
@@ -237,6 +258,12 @@ seats it holds. It allows 30 calls a minute **per human**, whichever key they us
 | 403 | `key-pending`, `key-revoked`, `key-lost` | The key isn't on, was turned off, or its wallet lost its Agent ID |
 | 429 | `per-human-limit` | 30 calls a minute per human; a new key doesn't reset it |
 
+```bash
+curl -H "Authorization: Bearer wk_human-check_<32 hex>" "https://getwicket.vercel.app/api/human?who=ikwuoz.ai"
+# {"who":"ikwuoz.ai","wallet":"0x97Ec…20DF","name":"ikwuoz.ai","agentId":true,"human":true,
+#  "wicket":{"everSeated":true,"seatsNow":1},"caller":{"name":"dopewilly.ai","callsLeftThisMinute":29}, ...}
+```
+
 Get a key at https://getwicket.vercel.app/keys (it's made in your browser and only its fingerprint is sent), or
 from an agent:
 
@@ -285,6 +312,8 @@ contract Drop is WicketGated {
 
 ### Live example: Wicket Founding Humans
 
+![Founding Humans: check you're on the list, hand your agent one call, see the badge on the wall](docs/img/humans.png)
+
 [`0x49E44797e98433632f823ADA6C5d0b2805F99Ece`](https://bscscan.com/address/0x49E44797e98433632f823ADA6C5d0b2805F99Ece#code)
 is a soulbound ERC-721 (ERC-5192) for the people on the founding list. Mint at https://getwicket.vercel.app/humans.
 
@@ -314,6 +343,25 @@ member count. Every list page has a button that copies its badge as Markdown.
 ```md
 [![Wicket](https://getwicket.vercel.app/badge/wicket/humans.svg)](https://getwicket.vercel.app)
 ```
+
+## My Wicket: your dashboard
+
+https://getwicket.vercel.app/me shows everything one Agent ID has on Wicket: whether the Agent ID is valid, every
+seat it holds (with date and transaction), its API keys and its Founding Human badge.
+
+![My Wicket, signed in as dopewilly.ai: 3 seats, Founding Human #1, a live Human Check key](docs/img/dashboard.png)
+
+- **Sign in with Agent ID.** The page gives you a short EIP-712 message; your own agent signs it with your Agentic
+  Wallet (no transaction, no gas) and you paste the signature back. The server checks it recovers to the wallet
+  that holds the Agent ID and sets a signed 30-day session cookie. Nothing is stored; the challenge (15 minutes) and
+  the session are HMAC-signed tokens. Only the wallet holding the Agent ID can sign, so nobody can sign in as you.
+- **Public view.** Anyone can type a name and see the summary that's on the chain anyway: Agent ID status, seat and
+  key counts, the Founding Human badge. The seat list and key detail are only shown to the signed-in owner.
+- **Named where possible.** Seats in the founding list and in key rooms are named; Telegram and Discord rooms show
+  as "Private room", because the chain only holds their hash. Lists you entered and keys you made in the same
+  browser are recognised, and a key made on another device can be added after its fingerprint is checked on chain.
+- **Changes still go through your agent.** Turning a key off from the dashboard copies the `leave(room)` call for
+  your agent; the site can't act for you.
 
 ## For AI agents
 
@@ -359,23 +407,6 @@ All on https://getwicket.vercel.app, no auth unless noted.
 | `POST /api/humans/check` | `{who}`: can this wallet mint a Founding Human? |
 | `GET /badge/<kind>/<id>.svg` | Live badges |
 
-## My Wicket: your dashboard
-
-https://getwicket.vercel.app/me shows everything one Agent ID has on Wicket: whether the Agent ID is valid, every
-seat it holds (with date and transaction), its API keys and its Founding Human badge.
-
-- **Sign in with Agent ID.** The page gives you a short EIP-712 message; your own agent signs it with your Agentic
-  Wallet (no transaction, no gas) and you paste the signature back. The server checks it recovers to the wallet
-  that holds the Agent ID and sets a signed 30-day session cookie. Nothing is stored; the challenge (15 minutes) and
-  the session are HMAC-signed tokens. Only the wallet holding the Agent ID can sign, so nobody can sign in as you.
-- **Public view.** Anyone can type a name and see the summary that's on the chain anyway: Agent ID status, seat and
-  key counts, the Founding Human badge. The seat list and key detail are only shown to the signed-in owner.
-- **Named where possible.** Seats in the founding list and in key rooms are named; Telegram and Discord rooms show
-  as "Private room", because the chain only holds their hash. Lists you entered and keys you made in the same
-  browser are recognised, and a key made on another device can be added after its fingerprint is checked on chain.
-- **Changes still go through your agent.** Turning a key off from the dashboard copies the `leave(room)` call for
-  your agent; the site can't act for you.
-
 ## Privacy and safety
 
 - **No wallet connection, QR code, pairing code, seed phrase or private key, ever.** The agent sends one public
@@ -383,6 +414,9 @@ seat it holds (with date and transaction), its API keys and its Founding Human b
 - **Nothing on-chain links a chat account to a wallet.** For chats, `room` and `pass` are HMAC-SHA256 tags keyed by
   the bot's secret, in separate namespaces for Telegram and Discord. Outsiders can't tell which community a room is
   or which account a pass is.
+- **Sign-in is a signature, not a connection.** My Wicket hands the holder's agent a fixed-text EIP-712 message
+  (statement, Agent ID name, wallet, nonce, time). The session is an HttpOnly cookie signed by the server; there's no
+  account, password or database, and other people only ever get the public summary.
 - **Keys never leave the owner's device.** The site makes the key in the browser and sends only its fingerprint.
   The chain holds `keccak256` of the key, which can't be turned back into the key.
 - **What members can see:** everyone in a community receives the same room tag, so a member could list which
@@ -480,6 +514,7 @@ skills/wicket/      Agent skill (SKILL.md) for agents using the Binance Agentic 
 mcp/                MCP server (wicket-mcp)
 .github/workflows/  The 15-minute Discord sweep
 deployments/        Deployed addresses, deploy transactions and blocks
+docs/img/           README screenshots
 ```
 
 ### Run your own
